@@ -183,3 +183,9 @@
 - Daily i hourly korzystaja ze wspolnej concurrency, a po rebase ponawiaja normalizacje i testy przed publikacja. Holder-drop gate porownuje caly poprzedni universe, nie liczbe oznaczonych adresow.
 - Buyback share liczymy z sumy miesiecy / total_supply: 2,721,665 ZRO daje 0.2722%, nie zapisane 0.19%. Timeline nie potwierdza wykonania wydarzenia samym uplywem daty; stare governance/mainnet targets sa oznaczone jako niezweryfikowane.
 - Kontrola obejmowala snapshot, pipeline i probke balanceOf na ETH/ARB. Nie stanowi pelnego skanu on-chain wszystkich adresow. Stan innych CSV oraz historyczne parametry tokenomics nadal wymagaja niezaleznej aktualizacji zrodel.
+
+## Daily Holder Scan 2026-11-29
+
+- Po HTTP 429 z Alchemy Etherscan oddawal 1000 transferow na strone. Zadanie prosilo o 10000, wiec traktowalo pierwsza strone jako koniec historii. Paginujemy po 1000, wznawiamy po oknie od pelnego bloku granicznego i odrzucamy niepelna historie zamiast nadpisywac poprzednie salda. Stare kursory sa odbudowywane od zera, nie uzywane do naliczania delt.
+- Arbitrum przekroczylo poprzedni limit bloku 99 999 999. Nie uzywamy go w skanerze holderow. Pozostale skanery maja osobne zakresy i wymagaja oddzielnej weryfikacji.
+- Pusta lista Fresh Wallets moze byc prawidlowym wynikiem. Smoke test sprawdza kanoniczna etykiete, pochodzenie, date i zgodnosc diagnostyki, zamiast wymagac losowej liczby aktywnych portfeli na produkcji.

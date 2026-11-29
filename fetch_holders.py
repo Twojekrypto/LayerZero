@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Fetch all ZRO token holders across 7 chains.
-Uses Etherscan V2 API (tokentx) as primary source.
-Falls back to Alchemy (getAssetTransfers) for chains where Etherscan fails.
+Uses Alchemy (getAssetTransfers) where available, with Etherscan V2 (tokentx) as fallback.
 Filters for holders with > 10 ZRO.
 
 Supports two modes:
@@ -30,6 +29,11 @@ OUTPUT_FILE = os.path.join(DIR, "holders_multichain.json")
 
 # Full rescan every Sunday (weekday 6)
 FULL_RESCAN_DAY = 6  # 0=Mon, 6=Sun
+CURSOR_VERSION = 2  # Older cursors may come from truncated Etherscan histories.
+ETHERSCAN_PAGE_SIZE = 1000
+ETHERSCAN_WINDOW_PAGES = 10
+ETHERSCAN_MAX_PAGES = 500
+ETHERSCAN_END_BLOCK = 999999999
 
 CHAINS = {
     "ethereum":  {"chainid": 1,     "name": "Ethereum",  "short": "ETH"},
@@ -128,17 +132,19 @@ def should_full_rescan(state):
 # ─── Etherscan ───
 def fetch_transfers_etherscan(chainid, start_block=0):
     all_txs = []
+    window = []
     page = 1
-    offset = 10000
-    max_block = 0
+    last_block = 0
+    previous_page = None
+    restarting = False
 
-    while True:
+    for _ in range(ETHERSCAN_MAX_PAGES):
         url = (
             f"https://api.etherscan.io/v2/api?chainid={chainid}"
             f"&module=account&action=tokentx"
             f"&contractaddress={ZRO_CONTRACT}"
-            f"&startblock={start_block}&endblock=99999999"
-            f"&page={page}&offset={offset}&sort=asc"
+            f"&startblock={start_block}&endblock={ETHERSCAN_END_BLOCK}"
+            f"&page={page}&offset={ETHERSCAN_PAGE_SIZE}&sort=asc"
             f"&apikey={ETHERSCAN_KEY}"
         )
 
@@ -146,32 +152,52 @@ def fetch_transfers_etherscan(chainid, start_block=0):
         if not data:
             raise RuntimeError("Etherscan transfer page unavailable")
 
-        if data.get("status") != "1" or not data.get("result"):
-            if data.get("message") == "No transactions found" or data.get("result") == "No transactions found":
-                break
+        results = data.get("result")
+        if data.get("status") == "0" and not restarting and (
+            data.get("message") == "No transactions found" or results == "No transactions found"
+        ):
+            return all_txs + window, last_block
+        if data.get("status") != "1" or not isinstance(results, list) or not results:
             if page == 1:
                 msg = data.get("result", data.get("message", "Unknown error"))
                 print(f"  ⚠️ Etherscan returned: {msg}")
             raise RuntimeError("Etherscan transfer history incomplete")
+        if results == previous_page:
+            raise RuntimeError("Etherscan repeated a transfer page")
+        try:
+            blocks = [int(tx["blockNumber"]) for tx in results]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError("Etherscan returned invalid transfer blocks") from exc
+        if (blocks[0] < max(start_block, last_block)
+                or (restarting and blocks[0] != start_block)
+                or any(current > following for current, following in zip(blocks, blocks[1:]))):
+            raise RuntimeError("Etherscan returned out-of-order or missing transfer blocks")
+        last_block = blocks[-1]
+        window.extend(results)
+        print(f"  📦 Page {page}: {len(results)} transfers (total: {len(all_txs) + len(window)})")
 
-        results = data["result"]
-        all_txs.extend(results)
+        if len(results) < ETHERSCAN_PAGE_SIZE:
+            return all_txs + window, last_block
 
-        # Track highest block
-        for tx in results:
-            bn = int(tx.get("blockNumber", "0"))
-            if bn > max_block:
-                max_block = bn
+        if page == ETHERSCAN_WINDOW_PAGES:
+            if last_block <= start_block:
+                raise RuntimeError("Etherscan transfer window cannot advance past one block")
+            # The final block can straddle the result cap. Fetch it again in the next window.
+            while window and int(window[-1]["blockNumber"]) == last_block:
+                window.pop()
+            all_txs.extend(window)
+            window.clear()
+            start_block = last_block
+            page = 1
+            previous_page = None
+            restarting = True
+        else:
+            page += 1
+            previous_page = results
+            restarting = False
+        time.sleep(0.35)
 
-        print(f"  📦 Page {page}: {len(results)} transfers (total: {len(all_txs)})")
-
-        if len(results) < offset:
-            break
-
-        page += 1
-        time.sleep(0.25)
-
-    return all_txs, max_block
+    raise RuntimeError("Etherscan transfer pagination budget exhausted")
 
 
 # ─── Alchemy ───
@@ -310,9 +336,13 @@ def main():
     for chain_key, chain_info in CHAINS.items():
         chainid = chain_info["chainid"]
         chain_state = state.get(chain_key, {})
-        chain_is_full = is_full or not chain_state.get("last_block")
+        chain_is_full = (
+            is_full
+            or not chain_state.get("last_block")
+            or chain_state.get("cursor_version") != CURSOR_VERSION
+        )
 
-        if is_full:
+        if chain_is_full:
             start_block = 0
             print(f"🔗 [{chain_info['short']}] FULL scan from block 0...")
         else:
@@ -335,8 +365,8 @@ def main():
         if not transfers:
             try:
                 transfers, max_block = fetch_transfers_etherscan(chainid, start_block)
-            except RuntimeError:
-                print("   Etherscan scan incomplete; keeping previous snapshot when available")
+            except RuntimeError as exc:
+                print(f"   {exc}; keeping previous snapshot when available")
 
         print(f"   Transfers fetched: {len(transfers)}")
 
@@ -451,6 +481,7 @@ def main():
             if chain_key not in state:
                 state[chain_key] = {}
             state[chain_key]["last_block"] = max_block
+            state[chain_key]["cursor_version"] = CURSOR_VERSION
             state[chain_key]["stats"] = chain_stats[chain_key]
 
         # Merge into all_holders

@@ -266,6 +266,35 @@ test('page copy clearly distinguishes live price from indexed snapshot data', ()
   assert.match(styleCss, /font-display/);
 });
 
+function assertFreshWalletIntegrity(holders, integrity) {
+  const freshWallets = holders.filter((holder) => holder.type === 'FRESH' || holder.label === 'Fresh Wallet' || holder.fresh === true);
+  assert.equal(integrity.fresh_wallets_missing_created, 0, 'fresh wallets should have a creation date');
+  assert.equal(
+    freshWallets.filter((holder) => !holder.last_flow).length,
+    integrity.fresh_wallets_missing_last_flow,
+    'fresh-wallet flow diagnostics should match the snapshot',
+  );
+  for (const holder of freshWallets) {
+    assert.equal(holder.label, 'Fresh Wallet', 'fresh wallets should keep the canonical label');
+    assert.equal(holder.type, 'FRESH', 'fresh wallets should keep the canonical type');
+    assert.ok(holder.wallet_created, 'fresh wallets should have a creation date');
+    assert.ok(
+      holder.label_manual === true || holder.label_source === 'auto_fresh',
+      'fresh wallets should carry a label provenance flag (legacy label_manual or label_source)'
+    );
+    if (holder.fresh_profile_label) {
+      assert.equal(typeof holder.fresh_profile_label, 'string');
+    }
+  }
+}
+
+test('fresh-wallet integrity allows an empty cohort', () => {
+  assertFreshWalletIntegrity([{ type: 'WALLET' }], {
+    fresh_wallets_missing_created: 0,
+    fresh_wallets_missing_last_flow: 0,
+  });
+});
+
 test('snapshot data remains internally consistent', () => {
   assert.equal(dashboardData.meta.total_supply, dashboardData.total_supply);
 
@@ -284,19 +313,7 @@ test('snapshot data remains internally consistent', () => {
   const uniqueAddresses = new Set(dashboardData.top_holders.map((holder) => holder.address.toLowerCase()));
   assert.ok(uniqueAddresses.size > 100, 'snapshot should keep a meaningful unique holder set');
 
-  const freshWallets = dashboardData.top_holders.filter((holder) => holder.type === 'FRESH' || holder.label === 'Fresh Wallet');
-  assert.ok(freshWallets.length > 0, 'snapshot should contain fresh wallets');
-  for (const holder of freshWallets) {
-    assert.equal(holder.label, 'Fresh Wallet', 'fresh wallets should keep the canonical label');
-    assert.equal(holder.type, 'FRESH', 'fresh wallets should keep the canonical type');
-    assert.ok(
-      holder.label_manual === true || holder.label_source === 'auto_fresh',
-      'fresh wallets should carry a label provenance flag (legacy label_manual or label_source)'
-    );
-    if (holder.fresh_profile_label) {
-      assert.equal(typeof holder.fresh_profile_label, 'string');
-    }
-  }
+  assertFreshWalletIntegrity(dashboardData.top_holders, dashboardData.meta.integrity);
 
   for (const period of ['1d', '7d', '30d', '90d', '180d', 'all']) {
     assert.ok(dashboardData.flows[period], `missing flow period ${period}`);

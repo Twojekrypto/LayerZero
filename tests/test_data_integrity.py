@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import generate_flows as flows
@@ -21,27 +22,81 @@ ADDR = "0x" + "1" * 40
 
 
 class DataIntegrityTests(unittest.TestCase):
-    def run_holder_fetch(self, transfers):
+    def test_holder_scan_reads_past_etherscan_free_tier_page(self):
+        responses = [
+            {"status": "1", "result": [dict(blockNumber=str(i)) for i in range(1, 1001)]},
+            {"status": "1", "result": [dict(blockNumber="500000000")]},
+        ]
+        with patch.object(fetcher, "fetch_json", side_effect=responses) as fetch, patch.object(fetcher.time, "sleep"):
+            transfers, last_block = fetcher.fetch_transfers_etherscan(42161)
+
+        self.assertEqual(len(transfers), 1001)
+        self.assertEqual(last_block, 500000000)
+        params = [parse_qs(urlsplit(call.args[0]).query) for call in fetch.call_args_list]
+        self.assertEqual([p["page"] for p in params], [["1"], ["2"]])
+        self.assertTrue(all(p["offset"] == ["1000"] and int(p["endblock"][0]) >= last_block for p in params))
+
+    def test_holder_scan_restarts_at_complete_block_after_full_window(self):
+        batches = [[dict(blockNumber=str(i)) for i in range(page * 1000 + 1, (page + 1) * 1000 + 1)]
+                   for page in range(10)]
+        batches[-1][-1] = dict(blockNumber="9999", hash="second-event")
+        final = [*batches[-1][-2:], dict(blockNumber="9999", hash="third-event"), dict(blockNumber="10000")]
+        responses = [{"status": "1", "result": batch} for batch in [*batches, final]]
+        with patch.object(fetcher, "fetch_json", side_effect=responses) as fetch, patch.object(fetcher.time, "sleep"):
+            transfers, last_block = fetcher.fetch_transfers_etherscan(1)
+
+        self.assertEqual(transfers, [event for batch in batches[:-1] for event in batch] + batches[-1][:-2] + final)
+        self.assertEqual(last_block, 10000)
+        params = parse_qs(urlsplit(fetch.call_args.args[0]).query)
+        self.assertEqual(params["page"], ["1"])
+        self.assertEqual(params["startblock"], ["9999"])
+
+    def test_holder_scan_rejects_repeated_or_failed_pages(self):
+        first = {"status": "1", "result": [dict(blockNumber=str(i)) for i in range(1, 1001)]}
+        for second in [first, {"status": "0", "result": "Max rate limit reached"}]:
+            with self.subTest(second=second["status"]), \
+                 patch.object(fetcher, "fetch_json", side_effect=[first, second]), patch.object(fetcher.time, "sleep"):
+                with self.assertRaises(RuntimeError):
+                    fetcher.fetch_transfers_etherscan(1)
+
+    def run_holder_fetch(self, transfers, cursor_version=fetcher.CURSOR_VERSION, error=None):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)/"holders.json"
             path.write_text(json.dumps({"holders":[dict(address=ADDR, balances={"ethereum":1000})]}))
             with patch.object(fetcher, "OUTPUT_FILE", str(path)), patch.object(fetcher, "DIR", temp), \
                  patch.object(fetcher, "CHAINS", {"ethereum":dict(chainid=1, short="ETH")}), \
-                 patch.object(fetcher, "load_state", return_value={"ethereum":{"last_block":10}}), patch.object(fetcher, "should_full_rescan", return_value=False), \
-                 patch.object(fetcher, "ALCHEMY_KEY", ""), patch.object(fetcher, "fetch_transfers_etherscan", return_value=(transfers, 20)), \
-                 patch.object(fetcher, "save_state"), patch.object(fetcher, "atomic_json_dump") as save, \
+                 patch.object(fetcher, "load_state", return_value={"ethereum":{"last_block":10, "cursor_version": cursor_version}}), \
+                 patch.object(fetcher, "should_full_rescan", return_value=False), \
+                 patch.object(fetcher, "ALCHEMY_KEY", ""), \
+                 patch.object(fetcher, "fetch_transfers_etherscan", return_value=(transfers, 20), side_effect=error) as fetch, \
+                 patch.object(fetcher, "save_state") as save_state, patch.object(fetcher, "atomic_json_dump") as save, \
                  patch.object(fetcher.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
                 fetcher.main()
-            return save.call_args.args[0]
+            return save.call_args.args[0], fetch.call_args.args[1], save_state.call_args.args[0]
 
     def test_empty_holder_scan_preserves_snapshot_instead_of_csv(self):
-        result = self.run_holder_fetch([])
+        result, _, _ = self.run_holder_fetch([])
         self.assertEqual(result["holders"][0]["balances"]["ethereum"], 1000)
         self.assertEqual(result["chain_stats"]["ethereum"]["source"], "preserved_snapshot")
 
     def test_incremental_scan_does_not_resurrect_zero_balance(self):
-        result = self.run_holder_fetch([{"from":ADDR, "to":"0x"+"2"*40, "value":str(1000*10**18)}])
+        result, start_block, _ = self.run_holder_fetch([{"from":ADDR, "to":"0x"+"2"*40, "value":str(1000*10**18)}])
+        self.assertEqual(start_block, 11)
         self.assertNotIn(ADDR, [h["address"] for h in result["holders"]])
+
+    def test_legacy_holder_cursor_is_rebuilt_without_applying_old_deltas(self):
+        transfers = [dict(**{"from": fetcher.ZERO, "to": ADDR}, value=str(100 * 10**18))]
+        result, start_block, state = self.run_holder_fetch(transfers, cursor_version=None)
+        self.assertEqual(start_block, 0)
+        self.assertEqual(result["holders"][0]["balances"]["ethereum"], 100)
+        self.assertEqual(state["ethereum"]["cursor_version"], fetcher.CURSOR_VERSION)
+
+    def test_failed_holder_history_cannot_replace_snapshot_or_advance_cursor(self):
+        result, start_block, state = self.run_holder_fetch([], cursor_version=None, error=RuntimeError("pagination failed"))
+        self.assertEqual(start_block, 0)
+        self.assertEqual(result["holders"][0]["balances"]["ethereum"], 1000)
+        self.assertEqual(result["chain_stats"]["ethereum"]["source"], "preserved_snapshot")
+        self.assertNotIn("ethereum", state)
 
     def test_period_retention_excludes_old_balance_and_stays_bounded(self):
         self.assertEqual(period_retention(1000, 900), 0.1)
