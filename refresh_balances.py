@@ -2,13 +2,13 @@
 """
 Hourly balance refresh for ZRO dashboard.
 
-1. Refreshes live balances for top 500 holders via Etherscan tokenbalance API
+1. Refreshes live balances for top 500 holders via RPC and Etherscan
 2. Watches Token Unlocks wallet for new outgoing transfers (discover new wallets)
 3. Preserves all existing labels and types
 
 Designed to run every hour via GitHub Actions.
 """
-import json, os, time
+import argparse, json, os, re, time
 from urllib.request import urlopen, Request
 from utils import atomic_json_dump, fetch_json, get_api_key
 from auto_label import KNOWN_CEX_ADDRESSES
@@ -17,6 +17,7 @@ API_KEY = get_api_key()
 ZRO_CONTRACT = "0x6985884c4392d348587b19cb9eaaf157f13271cd"
 DECIMALS = 18
 TOP_N = 500  # Refresh top N holders by balance
+ARBITRUM_TOP_N = 100
 UNLOCK_WALLET = "0x637ca60dfb4d3acbd2ba65aaed9c6ca564bbf7bf"  # LayerZero: Token Unlocks
 MIN_BALANCE_FOR_TRACK = 10_000  # Only add new wallets with > 10K ZRO
 
@@ -37,8 +38,75 @@ CHAINS = {
 
 
 
+BALANCE_RPC_URLS = {
+    "ethereum": "https://ethereum-rpc.publicnode.com",
+    "arbitrum": "https://arbitrum-one-rpc.publicnode.com",
+}
+RPC_BATCH_SIZE = 25
+BALANCE_OF_SELECTOR = "0x70a08231"
+
+
+def fetch_rpc_balance_batch(chain, addresses):
+    """Read ERC-20 balanceOf on one chain. Errors are absent, never zero."""
+    indexed = {i: addr for i, addr in enumerate(addresses) if re.fullmatch(r"0x[0-9a-f]{40}", addr)}
+    if not indexed:
+        return {}
+    payload = [
+        {"jsonrpc": "2.0", "id": i, "method": "eth_call", "params": [
+            {"to": ZRO_CONTRACT, "data": BALANCE_OF_SELECTOR + addr[2:].zfill(64)}, "latest",
+        ]}
+        for i, addr in indexed.items()
+    ]
+    request = Request(BALANCE_RPC_URLS[chain], data=json.dumps(payload).encode(),
+                      headers={"Content-Type": "application/json", "User-Agent": "ZRO-Dashboard/1.0"})
+    try:
+        with urlopen(request, timeout=10) as response:
+            replies = json.load(response)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(replies, list):
+        return {}
+
+    balances = {}
+    seen = set()
+    for reply in replies:
+        if not isinstance(reply, dict):
+            continue
+        i = reply.get("id")
+        if type(i) is not int or i not in indexed:
+            continue
+        address = indexed[i]
+        if i in seen:
+            balances.pop(address, None)
+            continue
+        seen.add(i)
+        value = reply.get("result")
+        if "error" not in reply and isinstance(value, str) and re.fullmatch(r"0x[0-9a-fA-F]{64}", value):
+            balances[address] = int(value, 16) / (10 ** DECIMALS)
+    return balances
+
+
+def fetch_rpc_balances(holders):
+    balances_by_chain = {}
+    for chain in BALANCE_RPC_URLS:
+        addresses = list(dict.fromkeys(
+            holder["address"].lower() for holder in holders
+            if chain == "ethereum" or chain in holder.get("balances", {})
+        ))
+        chain_balances = {}
+        for start in range(0, len(addresses), RPC_BATCH_SIZE):
+            if start:
+                time.sleep(0.25)
+            chain_balances.update(fetch_rpc_balance_batch(chain, addresses[start:start + RPC_BATCH_SIZE]))
+        print(f"   {chain}: RPC returned {len(chain_balances)}/{len(addresses)} balances")
+        balances_by_chain[chain] = chain_balances
+    return balances_by_chain
+
+
 def get_token_balance(address, chain_id=1):
     """Get live ZRO balance for an address on a specific chain."""
+    if not API_KEY:
+        return None
     url = (
         f"https://api.etherscan.io/v2/api?chainid={chain_id}"
         f"&module=account&action=tokenbalance"
@@ -47,15 +115,18 @@ def get_token_balance(address, chain_id=1):
         f"&apikey={API_KEY}"
     )
     data = fetch_json(url)
-    if data and data.get("status") == "1":
-        raw = int(data.get("result", "0"))
-        return raw / (10 ** DECIMALS)
+    if isinstance(data, dict) and data.get("status") == "1":
+        raw = data.get("result")
+        if isinstance(raw, str) and re.fullmatch(r"[0-9]+", raw):
+            return int(raw) / (10 ** DECIMALS)
     return None
 
 
 def get_recent_unlock_transfers(since_hours=2):
     """Get recent ZRO transfers FROM the Token Unlocks wallet.
     Returns list of {to_address, value} for transfers in the last N hours."""
+    if not API_KEY:
+        return []
     cutoff = int(time.time()) - (since_hours * 3600)
     url = (
         f"https://api.etherscan.io/v2/api?chainid=1"
@@ -84,10 +155,7 @@ def get_recent_unlock_transfers(since_hours=2):
     return new_recipients
 
 
-def main():
-    if not API_KEY:
-        raise RuntimeError("ETHERSCAN_API_KEY not set")
-
+def main(*, allow_unavailable=False):
     with open(DATA_PATH) as f:
         data = json.load(f)
 
@@ -131,12 +199,21 @@ def main():
     # ── Step 2: Select top N by balance for refresh ──
     holders.sort(key=lambda x: sum(x.get("balances", {}).values()), reverse=True)
     top_holders = holders[:TOP_N]
-    print(f"\n🔄 Refreshing live balances for top {len(top_holders)} holders...")
+    top_addresses = {holder["address"].lower() for holder in top_holders}
+    arbitrum_holders = sorted(
+        (holder for holder in holders if holder.get("balances", {}).get("arbitrum", 0) > 0),
+        key=lambda holder: holder["balances"]["arbitrum"], reverse=True,
+    )
+    top_holders.extend(holder for holder in arbitrum_holders[:ARBITRUM_TOP_N]
+                       if holder["address"].lower() not in top_addresses)
+    print(f"\n🔄 Refreshing live balances for {len(top_holders)} holders (global + Arbitrum)...")
+    rpc_balances = fetch_rpc_balances(top_holders)
 
     # Collect unique chains each holder has balances on
     updated = 0
     errors = 0
-    req_count = 0
+    etherscan_calls = 0
+    rpc_successes = 0
     successful_requests = 0
 
     for i, h in enumerate(top_holders):
@@ -157,8 +234,13 @@ def main():
                     new_balances[chain] = old_balances.get(chain, 0)
                     continue
 
-                bal = get_token_balance(addr, chain_id)
-                req_count += 1
+                bal = rpc_balances.get(chain, {}).get(addr.lower())
+                if bal is not None:
+                    rpc_successes += 1
+                elif API_KEY:
+                    bal = get_token_balance(addr, chain_id)
+                    etherscan_calls += 1
+                    time.sleep(0.35)
 
                 if bal is not None:
                     successful_requests += 1
@@ -167,9 +249,6 @@ def main():
                     # Keep old value on API error
                     new_balances[chain] = old_balances.get(chain, 0)
                     errors += 1
-
-                # Rate limit: 5 req/s → 0.22s between requests
-                time.sleep(0.22)
 
             # Check if balance changed
             old_total = sum(old_balances.values())
@@ -189,7 +268,7 @@ def main():
 
         # Progress every 100
         if (i + 1) % 100 == 0:
-            print(f"   ... {i+1}/{len(top_holders)} refreshed ({req_count} API calls)")
+            print(f"   ... {i+1}/{len(top_holders)} checked ({etherscan_calls} Etherscan balance calls)")
 
     # ── Step 3: Re-sort and save ──
     holders.sort(key=lambda x: sum(x.get("balances", {}).values()), reverse=True)
@@ -215,12 +294,16 @@ def main():
     holders = deduped
 
     if successful_requests == 0:
-        raise RuntimeError("No balance requests succeeded; preserving previous snapshot and timestamps")
+        message = "No balance requests succeeded; preserving previous snapshot and timestamps"
+        if allow_unavailable:
+            print(f"::warning title=Balance refresh skipped::{message}")
+            return
+        raise RuntimeError(message)
 
     data["top_holders"] = holders
     data["meta"]["generated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ")
     data["meta"]["balance_coverage"] = {"successful_requests": successful_requests, "failed_requests": errors,
-                                        "partial": errors > 0, "top_n": TOP_N}
+                                        "partial": errors > 0, "top_n": TOP_N, "arbitrum_top_n": ARBITRUM_TOP_N}
     data["meta"]["balances_updated"] = data["meta"]["generated"]
 
     # Sync labels in flows data
@@ -237,7 +320,8 @@ def main():
     atomic_json_dump(data, DATA_PATH)
 
     print(f"\n✅ Done!")
-    print(f"   API calls: {req_count}")
+    print(f"   Etherscan balance calls: {etherscan_calls}")
+    print(f"   Successful RPC balance reads: {rpc_successes}")
     print(f"   Balances updated: {updated}")
     print(f"   API errors: {errors}")
     print(f"   New wallets discovered: {new_count}")
@@ -245,4 +329,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--allow-unavailable", action="store_true",
+                        help="Warn instead of failing if all balance providers are unavailable.")
+    main(allow_unavailable=parser.parse_args().allow_unavailable)

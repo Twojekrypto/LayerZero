@@ -189,3 +189,9 @@
 - Po HTTP 429 z Alchemy Etherscan oddawal 1000 transferow na strone. Zadanie prosilo o 10000, wiec traktowalo pierwsza strone jako koniec historii. Paginujemy po 1000, wznawiamy po oknie od pelnego bloku granicznego i odrzucamy niepelna historie zamiast nadpisywac poprzednie salda. Stare kursory sa odbudowywane od zera, nie uzywane do naliczania delt.
 - Arbitrum przekroczylo poprzedni limit bloku 99 999 999. Nie uzywamy go w skanerze holderow. Pozostale skanery maja osobne zakresy i wymagaja oddzielnej weryfikacji.
 - Pusta lista Fresh Wallets moze byc prawidlowym wynikiem. Smoke test sprawdza kanoniczna etykiete, pochodzenie, date i zgodnosc diagnostyki, zamiast wymagac losowej liczby aktywnych portfeli na produkcji.
+
+## Hourly Monitor 2026-12-07
+
+- Hourly Monitor zatrzymywal sie przed skanerami transferow, bo nie powiodlo sie zadne z 552 zapytan o salda. Dzienny skan zalogowal tez `Invalid API Key` z Etherscan. Salda ETH i ARB pobieramy teraz grupami z publicznego RPC przez `balanceOf`, z Etherscan dla brakujacych odczytow i pozostalych sieci.
+- Brak lub blad odpowiedzi to nie zerowe saldo. Dopasowujemy odpowiedzi RPC po identyfikatorze, a przy calkowitej awarii Hourly Monitor zglasza ostrzezenie i kontynuuje inne kroki bez nadpisywania sald ani daty ich aktualizacji. Walidacja snapshotu nadal blokuje publikacje przy anomalii.
+- Globalne top 500 moze nie obejmowac zadnego posiadacza z istotnym dla nas saldem ARB. Dolaczamy do niego sledzonych holderow z osobnego top 100 Arbitrum, bez zwiekszania limitow skanow pozostalych sieci.

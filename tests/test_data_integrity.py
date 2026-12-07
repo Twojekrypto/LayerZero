@@ -182,6 +182,63 @@ class DataIntegrityTests(unittest.TestCase):
         self.assertEqual(cache["last_blocks"]["ethereum"], 10)
         self.assertTrue(data["meta"]["flow_coverage"]["partial"])
 
+    def test_rpc_balance_batch_uses_ids_and_ignores_failed_or_malformed_reads(self):
+        addresses = [f"0x{i:040x}" for i in range(1, 5)]
+        replies = [
+            {"id": 2, "result": "0x"},
+            {"id": 3, "error": {"code": -32000}},
+            {"id": 1, "result": f"0x{45 * 10**18:064x}"},
+            {"id": 0, "result": "0x" + "0" * 64},
+        ]
+        with patch.object(balances, "urlopen", return_value=io.BytesIO(json.dumps(replies).encode())) as open_rpc:
+            result = balances.fetch_rpc_balance_batch("arbitrum", addresses)
+
+        self.assertEqual(result, {addresses[0]: 0, addresses[1]: 45})
+        request = open_rpc.call_args.args[0]
+        self.assertIn("arbitrum", request.full_url)
+        calls = json.loads(request.data)
+        self.assertEqual([call["id"] for call in calls], list(range(4)))
+        self.assertEqual(calls[0]["method"], "eth_call")
+        self.assertEqual(calls[0]["params"], [
+            {"to": balances.ZRO_CONTRACT, "data": "0x70a08231" + addresses[0][2:].zfill(64)},
+            "latest",
+        ])
+
+    def test_balance_refresh_uses_rpc_when_etherscan_is_invalid(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/"data.json"
+            data = {"meta":{"generated":"old"}, "top_holders":[dict(address=ADDR, balances={"ethereum":10000, "arbitrum":2000})]}
+            path.write_text(json.dumps(data))
+            reply = io.BytesIO(json.dumps([{"id": 0, "result": f"0x{15000 * 10**18:064x}"}]).encode())
+            with patch.object(balances, "API_KEY", "invalid"), patch.object(balances, "DATA_PATH", path), \
+                 patch.object(balances, "fetch_json", return_value={"status": "0", "result": "Invalid API Key"}), \
+                 patch.object(balances, "urlopen", side_effect=[reply, TimeoutError]), \
+                 patch.object(balances.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+                balances.main()
+
+            result = json.loads(path.read_text())
+            self.assertEqual(result["top_holders"][0]["balances"], {"ethereum":15000, "arbitrum":2000})
+            self.assertTrue(result["meta"]["balance_coverage"]["partial"])
+            self.assertNotEqual(result["meta"]["balances_updated"], "old")
+
+    def test_balance_refresh_includes_arbitrum_holders_below_global_cutoff(self):
+        other = "0x" + "2" * 40
+        data = {"meta": {}, "top_holders": [
+            dict(address=ADDR, balances={"ethereum":10000}),
+            dict(address=other, balances={"arbitrum":1000}),
+        ]}
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/"data.json"
+            path.write_text(json.dumps(data))
+            rpc = {"ethereum": {ADDR: 10000, other: 0}, "arbitrum": {other: 1500}}
+            with patch.object(balances, "API_KEY", ""), patch.object(balances, "DATA_PATH", path), \
+                 patch.object(balances, "TOP_N", 1), patch.object(balances, "fetch_rpc_balances", return_value=rpc) as fetch, \
+                 patch.object(balances.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+                balances.main()
+
+            self.assertEqual([holder["address"] for holder in fetch.call_args.args[0]], [ADDR, other])
+            self.assertEqual(json.loads(path.read_text())["top_holders"][1]["balances"]["arbitrum"], 1500)
+
     def test_all_balance_failures_preserve_timestamp_and_file(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)/"data.json"
@@ -190,10 +247,19 @@ class DataIntegrityTests(unittest.TestCase):
             with patch.object(balances, "API_KEY", "test"), patch.object(balances, "DATA_PATH", path), \
                  patch.object(balances, "get_recent_unlock_transfers", return_value=[]), \
                  patch.object(balances, "get_token_balance", return_value=None), \
-                 patch.object(balances.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+                 patch.object(balances, "urlopen", side_effect=TimeoutError), \
+                 patch.object(balances.time, "sleep"), contextlib.redirect_stdout(io.StringIO()) as output:
                 with self.assertRaises(RuntimeError):
                     balances.main()
-            self.assertEqual(json.loads(path.read_text()), data)
+                self.assertEqual(path.read_text(), json.dumps(data))
+                balances.main(allow_unavailable=True)
+            self.assertIn("::warning", output.getvalue())
+            self.assertEqual(path.read_text(), json.dumps(data))
+
+    def test_balance_endpoint_cannot_interpret_missing_result_as_zero(self):
+        with patch.object(balances, "API_KEY", "test"), \
+             patch.object(balances, "fetch_json", return_value={"status": "1"}):
+            self.assertIsNone(balances.get_token_balance(ADDR))
 
     def test_fresh_retention_cannot_be_boosted_by_old_tokens(self):
         signal = derive_fresh_signal({"balances":{"ethereum":1000000}}, {"total_inbound_value":100, "total_outbound_value":75})
