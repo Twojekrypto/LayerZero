@@ -37,9 +37,10 @@ def get_api_key():
     """Get current Etherscan API key with automatic fallback."""
     global _api_keys, _current_key_idx
     if not _api_keys:
-        k1 = os.environ.get("ETHERSCAN_API_KEY", "")
-        k2 = os.environ.get("ETHERSCAN_API_KEY_2", "")
-        _api_keys = list(dict.fromkeys(k.strip() for k in (k1, k2) if k.strip() and k.strip() not in _rejected_keys))
+        keys = [os.getenv(name, "").strip() for name in ("ETHERSCAN_API_KEY", "ETHERSCAN_API_KEY_2")]
+        if os.getenv("ETHERSCAN_PREFERRED_KEY") == "2":
+            keys.reverse()
+        _api_keys = [key for key in dict.fromkeys(keys) if key and key not in _rejected_keys]
     if not _api_keys:
         return ""
     return _api_keys[_current_key_idx % len(_api_keys)]

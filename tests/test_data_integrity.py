@@ -289,6 +289,17 @@ class DataIntegrityTests(unittest.TestCase):
         self.assertEqual(data["meta"]["market_cap"], 0)
         self.assertEqual(data["meta"]["fdv"], 2000)
 
+    def test_workflow_key_preference_keeps_primary_as_fallback(self):
+        config = {"ETHERSCAN_API_KEY": "first", "ETHERSCAN_API_KEY_2": " second ",
+                  "ETHERSCAN_PREFERRED_KEY": "2"}
+        with patch.dict("os.environ", config), patch.object(utils, "_api_keys", []), \
+             patch.object(utils, "_current_key_idx", 0), patch.object(utils, "_rejected_keys", set()):
+            self.assertEqual(utils.get_api_key(), "second")
+            self.assertEqual(utils._api_keys, ["second", "first"])
+            utils._api_keys.clear()
+            utils._rejected_keys.add("second")
+            self.assertEqual(utils.get_api_key(), "first")
+
     def test_rejected_etherscan_key_is_not_reused_by_scanners_with_cached_urls(self):
         url = "https://api.etherscan.io/v2/api?chainid=1&apikey=first"
         replies = [io.BytesIO(b'{"status":"0","result":"Invalid API Key (#err2)"}'),
