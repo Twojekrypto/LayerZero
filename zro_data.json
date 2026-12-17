@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-17T08:28:53Z",
+    "generated": "2026-12-17T08:29:58Z",
     "token": "ZRO (LayerZero)",
     "contract": "0x6985884c4392d348587b19cb9eaaf157f13271cd",
     "total_supply": 1000000000,
@@ -17,17 +17,17 @@
     "cross_chain_stablecoin_share": 71,
     "oft_count": 750,
     "integrity": {
-      "normalized_at": "2026-12-17T08:29:08Z",
+      "normalized_at": "2026-12-17T08:32:00Z",
       "duplicate_holder_records_removed": 0,
       "fresh_wallets_missing_created": 0,
       "fresh_wallets_missing_last_flow": 0,
       "tracked_chain_balances": {
-        "ethereum": 710106693.0699993,
+        "ethereum": 710001233.2399993,
         "arbitrum": 10720.0,
         "base": 4632842.83,
         "bsc": 4945228.06,
         "optimism": 3415133.12,
-        "polygon": 2372716.91,
+        "polygon": 2372718.11,
         "avalanche": 886613.28
       },
       "chain_balance_anomalies": [],
@@ -106,12 +106,12 @@
         }
       },
       "whale_transfer_diagnostics": {
-        "raw_rows": 341,
+        "raw_rows": 347,
         "deduplicated_rows": 0,
         "removed_cex_to_cex": 0,
         "reclassified_rows": 0,
         "removed_below_threshold": 0,
-        "normalized_rows": 341
+        "normalized_rows": 347
       }
     },
     "market_data_updated": "2026-12-17T08:27:48.000Z",
@@ -136,13 +136,13 @@
       ]
     },
     "balance_coverage": {
-      "successful_requests": 508,
-      "failed_requests": 51,
+      "successful_requests": 517,
+      "failed_requests": 40,
       "partial": true,
       "top_n": 500,
       "arbitrum_top_n": 100
     },
-    "balances_updated": "2026-12-17T07:12:13Z",
+    "balances_updated": "2026-12-17T08:29:58Z",
     "flows_updated": "2026-12-03T14:51:39Z",
     "flow_coverage": {
       "successful_scans": 587,
@@ -458,7 +458,7 @@
       "name": "Ethereum",
       "short": "ETH",
       "color": "#627EEA",
-      "supply": 710106693.07,
+      "supply": 710001233.24,
       "holders": 576,
       "explorer": "https://etherscan.io/token/0x6985884c4392d348587b19cb9eaaf157f13271cd",
       "verified": true,
@@ -466,7 +466,7 @@
       "reference_supply": 950798277,
       "reference_verified_date": "2026-03-19",
       "supply_source": "indexed_holder_snapshot",
-      "supply_synced_at": "2026-12-17T08:29:08Z",
+      "supply_synced_at": "2026-12-17T08:32:00Z",
       "balance_source": "transfer_scan"
     },
     "arbitrum": {
@@ -481,7 +481,7 @@
       "reference_supply": 28465056,
       "reference_verified_date": "2026-03-19",
       "supply_source": "indexed_holder_snapshot",
-      "supply_synced_at": "2026-12-17T08:29:08Z",
+      "supply_synced_at": "2026-12-17T08:32:00Z",
       "balance_source": "preserved_snapshot"
     },
     "base": {
@@ -496,7 +496,7 @@
       "reference_supply": 6496063,
       "reference_verified_date": "2026-03-19",
       "supply_source": "indexed_holder_snapshot",
-      "supply_synced_at": "2026-12-17T08:29:08Z",
+      "supply_synced_at": "2026-12-17T08:32:00Z",
       "balance_source": "preserved_snapshot"
     },
     "bsc": {
@@ -511,7 +511,7 @@
       "reference_supply": 5721542,
       "reference_verified_date": "2026-03-19",
       "supply_source": "indexed_holder_snapshot",
-      "supply_synced_at": "2026-12-17T08:29:08Z",
+      "supply_synced_at": "2026-12-17T08:32:00Z",
       "balance_source": "preserved_snapshot"
     },
     "optimism": {
@@ -526,14 +526,14 @@
       "reference_supply": 4956100,
       "reference_verified_date": "2026-03-19",
       "supply_source": "indexed_holder_snapshot",
-      "supply_synced_at": "2026-12-17T08:29:08Z",
+      "supply_synced_at": "2026-12-17T08:32:00Z",
       "balance_source": "preserved_snapshot"
     },
     "polygon": {
       "name": "Polygon",
       "short": "MATIC",
       "color": "#8247E5",
-      "supply": 2372716.91,
+      "supply": 2372718.11,
       "holders": 50,
       "explorer": "https://polygonscan.com/token/0x6985884c4392d348587b19cb9eaaf157f13271cd",
       "verified": true,
@@ -541,7 +541,7 @@
       "reference_supply": 2487403,
       "reference_verified_date": "2026-03-19",
       "supply_source": "indexed_holder_snapshot",
-      "supply_synced_at": "2026-12-17T08:29:08Z",
+      "supply_synced_at": "2026-12-17T08:32:00Z",
       "balance_source": "transfer_scan"
     },
     "avalanche": {
@@ -556,7 +556,7 @@
       "reference_supply": 1075559,
       "reference_verified_date": "2026-03-19",
       "supply_source": "indexed_holder_snapshot",
-      "supply_synced_at": "2026-12-17T08:29:08Z",
+      "supply_synced_at": "2026-12-17T08:32:00Z",
       "balance_source": "preserved_snapshot"
     }
   },
@@ -755,9 +755,9 @@
       "label": "CEX Deposit Wallet",
       "type": "CEX",
       "cb_first_funded": 1778632727,
-      "cb_last_funded": 1796261975,
-      "cb_total_received": 38252644,
-      "cb_last_flow_amount": 1394872,
+      "cb_last_funded": 1797369887,
+      "cb_total_received": 43662068,
+      "cb_last_flow_amount": 36623,
       "cb_funded": true
     },
     {
@@ -846,12 +846,12 @@
     {
       "address": "0x2a3e01a0cfe03ce1fbfde6ca315018d036c783f2",
       "balances": {
-        "ethereum": 4353147.8
+        "ethereum": 4350408.0
       },
       "label": "Exchange/Bot",
       "type": "CEX",
-      "last_flow": 1795565723,
-      "last_flow_amount": 137598.4
+      "last_flow": 1797495611,
+      "last_flow_amount": 105809.0
     },
     {
       "address": "0x437dcbbe1bd87688e58466cad48517c15473f303",
@@ -925,7 +925,7 @@
         "ethereum": 3659255.0,
         "base": 32125.0,
         "bsc": 7213.98,
-        "polygon": 1404.84
+        "polygon": 1405.0
       },
       "label": "Whale",
       "type": "WHALE"
@@ -1078,9 +1078,9 @@
       "label": "Coinbase Prime Investor",
       "type": "INST",
       "cb_first_funded": 1791257219,
-      "cb_last_funded": 1793920763,
-      "cb_total_received": 346308,
-      "cb_last_flow_amount": 183875
+      "cb_last_funded": 1796333951,
+      "cb_total_received": 500093,
+      "cb_last_flow_amount": 153785
     },
     {
       "address": "0x4497def1d02a7007c00d17e27deec3df8f9832c7",
@@ -1117,7 +1117,7 @@
     {
       "address": "0x073f564419b625a45d8aea3bb0de4d5647113ad7",
       "balances": {
-        "ethereum": 2574849.89
+        "ethereum": 2586838.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -1235,18 +1235,10 @@
     {
       "address": "0xa31231e727ca53ff95f0d00a06c645110c4ab647",
       "balances": {
-        "ethereum": 2479315.21
+        "ethereum": 2466645.0
       },
       "label": "Bybit",
       "type": "CEX"
-    },
-    {
-      "address": "0x690c3eebf6ee237f00fc96f9766282f096c191cc",
-      "balances": {
-        "ethereum": 2417508.11
-      },
-      "label": "",
-      "type": ""
     },
     {
       "address": "0xe4fff8180d355e7bdbc17473caac07034c744514",
@@ -1305,12 +1297,14 @@
       "cb_last_flow_amount": 2225000
     },
     {
-      "address": "0xc882b111a75c0c657fc507c04fbfcd2cc984f071",
+      "address": "0x690c3eebf6ee237f00fc96f9766282f096c191cc",
       "balances": {
-        "ethereum": 2194279.43
+        "ethereum": 2161390.0
       },
       "label": "",
-      "type": ""
+      "type": "",
+      "last_flow": 1797495635,
+      "last_flow_amount": -219296.26588656
     },
     {
       "address": "0x3673656b198a56ad0e66712c5afbb17f44372377",
@@ -1405,10 +1399,20 @@
     {
       "address": "0x841ed663f2636863d40be4ee76243377dff13a34",
       "balances": {
-        "ethereum": 1997510.95
+        "ethereum": 1995184.0
       },
       "label": "Robinhood",
       "type": "CEX"
+    },
+    {
+      "address": "0xc882b111a75c0c657fc507c04fbfcd2cc984f071",
+      "balances": {
+        "ethereum": 1948188.0
+      },
+      "label": "",
+      "type": "",
+      "last_flow": 1797481739,
+      "last_flow_amount": 246091.434991646
     },
     {
       "address": "0x0205cf443557c80cc99fc7292cbe1cc97d9b8618",
@@ -1450,7 +1454,7 @@
       "balances": {
         "ethereum": 853441.0,
         "optimism": 51785.49,
-        "polygon": 975252.66,
+        "polygon": 975253.0,
         "avalanche": 60282.87
       },
       "label": "Bybit",
@@ -1553,12 +1557,14 @@
       "cb_last_flow_amount": 1266209
     },
     {
-      "address": "0xb0a27099582833c0cb8c7a0565759ff145113d64",
+      "address": "0x4a4aaa0155237881fbd5c34bfae16e985a7b068d",
       "balances": {
-        "ethereum": 1587526.77
+        "ethereum": 1554481.0
       },
-      "label": "",
-      "type": ""
+      "label": "OKX",
+      "type": "CEX",
+      "last_flow": 1797493571,
+      "last_flow_amount": 1293113.27
     },
     {
       "address": "0x137f79a70fc9c6d5c80f94a5fc44bd95a567652d",
@@ -1735,6 +1741,14 @@
       "type": "MULTISIG"
     },
     {
+      "address": "0x92ea7496eba5f001d620005f88f3e8e686e3d4ea",
+      "balances": {
+        "ethereum": 1100069.0
+      },
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
+    },
+    {
       "address": "0x498564d5019c1e31b671ccd61275d9fada24045d",
       "balances": {
         "ethereum": 1076826.0
@@ -1755,14 +1769,6 @@
       "type": "WHALE",
       "last_flow": 1787978267,
       "last_flow_amount": -1575000.0
-    },
-    {
-      "address": "0x92ea7496eba5f001d620005f88f3e8e686e3d4ea",
-      "balances": {
-        "ethereum": 1063872.88
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
     },
     {
       "address": "0x281b42e222a57b76867f5549f9809e64e203bca8",
@@ -1880,6 +1886,14 @@
       "type": "MULTISIG"
     },
     {
+      "address": "0xc80afd311c9626528de66d86814770361fe92416",
+      "balances": {
+        "ethereum": 931667.0
+      },
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
+    },
+    {
       "address": "0x146b0edc9dffd5beaafe14cdf9aea21edfb92d8d",
       "balances": {
         "ethereum": 929307.0
@@ -1902,14 +1916,6 @@
       "cb_last_funded": 1774226891,
       "cb_total_received": 927678,
       "cb_last_flow_amount": 439874
-    },
-    {
-      "address": "0xc80afd311c9626528de66d86814770361fe92416",
-      "balances": {
-        "ethereum": 926258.56
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
     },
     {
       "address": "0x1232460d1dcfb42d287ec4165e41c8a7ea573057",
@@ -2030,7 +2036,7 @@
     {
       "address": "0xe92e65049b3c2ca12806e9567b08895118c5a03f",
       "balances": {
-        "ethereum": 714385.95
+        "ethereum": 716606.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -2134,9 +2140,9 @@
       "label": "Coinbase Prime Investor",
       "type": "INST",
       "cb_first_funded": 1791182819,
-      "cb_last_funded": 1791182927,
-      "cb_total_received": 147668,
-      "cb_last_flow_amount": 147666
+      "cb_last_funded": 1796478851,
+      "cb_total_received": 254371,
+      "cb_last_flow_amount": 106703
     },
     {
       "address": "0x5fcc0f1cf20b9db8f7cb41e8e349bdbfb7e6e063",
@@ -2200,20 +2206,20 @@
       "type": "CUSTODY"
     },
     {
-      "address": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
-      "balances": {
-        "ethereum": 566907.06
-      },
-      "label": "Coinbase",
-      "type": "CEX"
-    },
-    {
       "address": "0x70a4a57257623f1701725c618b2214c05e2ed4b3",
       "balances": {
         "ethereum": 536448.0
       },
       "label": "BitGo MultiSig",
       "type": "CUSTODY"
+    },
+    {
+      "address": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+      "balances": {
+        "ethereum": 515752.0
+      },
+      "label": "Coinbase",
+      "type": "CEX"
     },
     {
       "address": "0x1d48963dd8fada6ab5c2c7b92eba81ecc5030270",
@@ -2270,6 +2276,14 @@
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
+    },
+    {
+      "address": "0x91d40e4818f4d4c57b4578d9eca6afc92ac8debe",
+      "balances": {
+        "ethereum": 424878.0
+      },
+      "label": "OKX",
+      "type": "CEX"
     },
     {
       "address": "0x2e32935bfd5b2718f99bc8fdf8b37c16811f7d97",
@@ -2336,6 +2350,42 @@
       "type": "MULTISIG"
     },
     {
+      "address": "0x3d5dc8d8ef62348e8e2e1abe4aa6d1153b48f232",
+      "balances": {
+        "ethereum": 395640.0
+      },
+      "label": "Fresh Wallet",
+      "type": "FRESH",
+      "funded_by": "Fresh Wallet",
+      "fresh": true,
+      "label_manual": true,
+      "fresh_profile": "independent",
+      "fresh_profile_label": "Independent",
+      "fresh_profile_reason": "fresh_inflow",
+      "fresh_signal": "fresh_whale_accumulator",
+      "fresh_signal_label": "Whale accumulator",
+      "fresh_signal_score": 95,
+      "fresh_retention_ratio": 1.0,
+      "fresh_net_accumulation": 208506.9348,
+      "fresh_total_in_value": 208506.9348,
+      "fresh_total_out_value": 0.0,
+      "fresh_total_in_count": 1,
+      "fresh_total_out_count": 0,
+      "fresh_outbound_counterparties": 0,
+      "fresh_outbound_ratio": 0.0,
+      "fresh_cex_outbound_ratio": 0.0,
+      "fresh_cex_score": 0,
+      "fresh_cex_in_count": 0,
+      "fresh_cex_out_count": 0,
+      "fresh_cex_touch_count": 0,
+      "fresh_cex_in_value": 0,
+      "fresh_cex_out_value": 0,
+      "wallet_created": 1793447267,
+      "last_flow": 1797495635,
+      "last_flow_amount": 219296.26588656,
+      "label_source": "auto_fresh"
+    },
+    {
       "address": "0xb94f1ddcfdda9effef92fd9504235311d1f9da75",
       "balances": {
         "ethereum": 392982.0
@@ -2371,21 +2421,9 @@
       "label_source": "auto_fresh"
     },
     {
-      "address": "0x2de9776da604577a3fc8f880f91018a8738d372a",
-      "balances": {
-        "ethereum": 390967.0
-      },
-      "label": "Coinbase Prime Investor",
-      "type": "INST",
-      "cb_first_funded": 1758748067,
-      "cb_last_funded": 1795205795,
-      "cb_total_received": 274194,
-      "cb_last_flow_amount": 19981
-    },
-    {
       "address": "0x037741ef196087b26abfb173b64d05df23fadc72",
       "balances": {
-        "ethereum": 389228.18
+        "ethereum": 392434.0
       },
       "label": "Fresh Wallet",
       "type": "FRESH",
@@ -2419,6 +2457,18 @@
       "label_source": "auto_fresh"
     },
     {
+      "address": "0x2de9776da604577a3fc8f880f91018a8738d372a",
+      "balances": {
+        "ethereum": 390967.0
+      },
+      "label": "Coinbase Prime Investor",
+      "type": "INST",
+      "cb_first_funded": 1758748067,
+      "cb_last_funded": 1795205795,
+      "cb_total_received": 274194,
+      "cb_last_flow_amount": 19981
+    },
+    {
       "address": "0x937e8ba998b78d7f5c2cfc5ce23f53d9a6a4e035",
       "balances": {
         "ethereum": 381938.0
@@ -2429,7 +2479,7 @@
     {
       "address": "0x82d873ee46d1187a39787572e426caddf0d2eef7",
       "balances": {
-        "ethereum": 375997.58
+        "ethereum": 379005.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -2453,7 +2503,7 @@
     {
       "address": "0x77134cbc06cb00b66f4c7e623d5fdbf6777635ec",
       "balances": {
-        "ethereum": 369698.85
+        "ethereum": 368474.0
       },
       "label": "Exchange/Bot",
       "type": "CEX"
@@ -2493,7 +2543,7 @@
     {
       "address": "0x7f604d597c15b2e2f60dc645844f68b1d781b752",
       "balances": {
-        "ethereum": 354422.69
+        "ethereum": 354875.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -2550,6 +2600,16 @@
       "type": "MULTISIG"
     },
     {
+      "address": "0xf8191d98ae98d2f7abdfb63a9b0b812b93c873aa",
+      "balances": {
+        "ethereum": 325164.0
+      },
+      "label": "",
+      "type": "",
+      "last_flow": 1797496019,
+      "last_flow_amount": 101740.46040000001
+    },
+    {
       "address": "0x3a5cc8689d1b0cef2c317bc5c0ad6ce88b27d597",
       "balances": {
         "ethereum": 322051.0
@@ -2558,17 +2618,9 @@
       "type": "MULTISIG"
     },
     {
-      "address": "0x55ab9e4758dd55f65824f0a8f37277d0a04154a9",
-      "balances": {
-        "ethereum": 320000.0
-      },
-      "label": "",
-      "type": ""
-    },
-    {
       "address": "0xf3e9fdd1ae54e5ad88ee540855f83cf3918f4385",
       "balances": {
-        "ethereum": 319999.99
+        "ethereum": 321370.0
       },
       "label": "Fresh Wallet",
       "type": "FRESH",
@@ -2602,6 +2654,14 @@
       "label_source": "auto_fresh"
     },
     {
+      "address": "0x55ab9e4758dd55f65824f0a8f37277d0a04154a9",
+      "balances": {
+        "ethereum": 320000.0
+      },
+      "label": "",
+      "type": ""
+    },
+    {
       "address": "0xfb37eb00cdca86379d469ccdc81563c0d5b5ed09",
       "balances": {
         "ethereum": 318483.0
@@ -2626,17 +2686,9 @@
       "type": "MULTISIG"
     },
     {
-      "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
-      "balances": {
-        "ethereum": 307221.28
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
-    },
-    {
       "address": "0x93228d328c9c74c2bfe9f97638bbb5ef322f2bd5",
       "balances": {
-        "ethereum": 302902.12
+        "ethereum": 301077.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -2644,7 +2696,7 @@
     {
       "address": "0xab782bc7d4a2b306825de5a7730034f8f63ee1bc",
       "balances": {
-        "ethereum": 293730.78
+        "ethereum": 294569.0
       },
       "label": "Bitvavo",
       "type": "CEX"
@@ -2722,40 +2774,12 @@
       "type": "MULTISIG"
     },
     {
-      "address": "0x3d5dc8d8ef62348e8e2e1abe4aa6d1153b48f232",
+      "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
       "balances": {
-        "ethereum": 281041.21
+        "ethereum": 285147.0
       },
-      "label": "Fresh Wallet",
-      "type": "FRESH",
-      "funded_by": "Fresh Wallet",
-      "fresh": true,
-      "label_manual": true,
-      "fresh_profile": "independent",
-      "fresh_profile_label": "Independent",
-      "fresh_profile_reason": "fresh_inflow",
-      "fresh_signal": "fresh_whale_accumulator",
-      "fresh_signal_label": "Whale accumulator",
-      "fresh_signal_score": 95,
-      "fresh_retention_ratio": 1.0,
-      "fresh_net_accumulation": 208506.9348,
-      "fresh_total_in_value": 208506.9348,
-      "fresh_total_out_value": 0.0,
-      "fresh_total_in_count": 1,
-      "fresh_total_out_count": 0,
-      "fresh_outbound_counterparties": 0,
-      "fresh_outbound_ratio": 0.0,
-      "fresh_cex_outbound_ratio": 0.0,
-      "fresh_cex_score": 0,
-      "fresh_cex_in_count": 0,
-      "fresh_cex_out_count": 0,
-      "fresh_cex_touch_count": 0,
-      "fresh_cex_in_value": 0,
-      "fresh_cex_out_value": 0,
-      "wallet_created": 1793447267,
-      "last_flow": 1796092235,
-      "last_flow_amount": 208506.93475959,
-      "label_source": "auto_fresh"
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
     },
     {
       "address": "0xf82a10332d5c3975f1a6acf8362fa73e077337f7",
@@ -2784,7 +2808,7 @@
     {
       "address": "0xde1c31ef18a36e44125c641063544ed5d44bfe78",
       "balances": {
-        "ethereum": 269172.45
+        "ethereum": 273800.0
       },
       "label": "Fresh Wallet",
       "type": "FRESH",
@@ -2797,7 +2821,7 @@
       "fresh_signal": "fresh_whale_accumulator",
       "fresh_signal_label": "Whale accumulator",
       "fresh_signal_score": 95,
-      "fresh_retention_ratio": 0.9944,
+      "fresh_retention_ratio": 1.0,
       "fresh_net_accumulation": 270692.6161,
       "fresh_total_in_value": 270692.6161,
       "fresh_total_out_value": 0.0,
@@ -2831,6 +2855,19 @@
         "ethereum": 260770.0
       },
       "label": "MultiSig/Contract",
+      "type": "MULTISIG",
+      "cb_funded": true,
+      "cb_first_funded": 1796921867,
+      "cb_last_funded": 1797445403,
+      "cb_total_received": 260771,
+      "cb_last_flow_amount": 260770
+    },
+    {
+      "address": "0x22f08491184f37ade8e71006eaa07906ea3e8b08",
+      "balances": {
+        "ethereum": 253412.0
+      },
+      "label": "MultiSig/Contract",
       "type": "MULTISIG"
     },
     {
@@ -2853,14 +2890,6 @@
       "address": "0x504ce9e51e508c85a161058c12e970a903d482fc",
       "balances": {
         "ethereum": 248283.0
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
-    },
-    {
-      "address": "0x22f08491184f37ade8e71006eaa07906ea3e8b08",
-      "balances": {
-        "ethereum": 246623.87
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -2941,12 +2970,12 @@
       "type": "MULTISIG"
     },
     {
-      "address": "0x4a4aaa0155237881fbd5c34bfae16e985a7b068d",
+      "address": "0x817dafcee58beef498fe640dbe0fac09929920aa",
       "balances": {
-        "ethereum": 226748.29
+        "ethereum": 233261.0
       },
-      "label": "OKX",
-      "type": "CEX"
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
     },
     {
       "address": "0x56264e5ec5215c3974cfb550d3aefa6720f5ee9d",
@@ -2957,9 +2986,9 @@
       "type": "MULTISIG"
     },
     {
-      "address": "0x817dafcee58beef498fe640dbe0fac09929920aa",
+      "address": "0xf37594875f33a004df690bcbb65ee432b0959d59",
       "balances": {
-        "ethereum": 222601.78
+        "ethereum": 222919.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -2981,12 +3010,12 @@
       "type": "MULTISIG"
     },
     {
-      "address": "0xc456e33ddf99c48e26e31120f32eae470e040ebd",
+      "address": "0x6540f4a2f4c4fbac288fa738a249924a636020d0",
       "balances": {
-        "ethereum": 219312.14
+        "ethereum": 219938.0
       },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
+      "label": "Upbit",
+      "type": "CEX"
     },
     {
       "address": "0x596b8f0c7fd6ce55d24e87d68a3a4694c5ead139",
@@ -3021,14 +3050,6 @@
       "type": "MULTISIG"
     },
     {
-      "address": "0xf37594875f33a004df690bcbb65ee432b0959d59",
-      "balances": {
-        "ethereum": 217413.3
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
-    },
-    {
       "address": "0xa023f08c70a23abc7edfc5b6b5e171d78dfc947e",
       "balances": {
         "ethereum": 215371.0
@@ -3037,17 +3058,17 @@
       "type": "CEX"
     },
     {
-      "address": "0x6763d81492c9bc7985a51eafebe103447c4c3cff",
+      "address": "0xc456e33ddf99c48e26e31120f32eae470e040ebd",
       "balances": {
-        "ethereum": 211916.0
+        "ethereum": 215081.0
       },
-      "label": "Whale",
-      "type": "WHALE"
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
     },
     {
       "address": "0xc6fe7b7fbc7ef114284896a6631251cf54a8c304",
       "balances": {
-        "ethereum": 211517.03
+        "ethereum": 214645.0
       },
       "label": "Fresh Wallet",
       "type": "FRESH",
@@ -3060,7 +3081,7 @@
       "fresh_signal": "fresh_whale_accumulator",
       "fresh_signal_label": "Whale accumulator",
       "fresh_signal_score": 95,
-      "fresh_retention_ratio": 0.9519,
+      "fresh_retention_ratio": 0.9659,
       "fresh_net_accumulation": 222214.3202,
       "fresh_total_in_value": 222214.3202,
       "fresh_total_out_value": 0.0,
@@ -3081,12 +3102,12 @@
       "label_source": "auto_fresh"
     },
     {
-      "address": "0x6540f4a2f4c4fbac288fa738a249924a636020d0",
+      "address": "0x6763d81492c9bc7985a51eafebe103447c4c3cff",
       "balances": {
-        "ethereum": 210481.82
+        "ethereum": 211916.0
       },
-      "label": "Upbit",
-      "type": "CEX"
+      "label": "Whale",
+      "type": "WHALE"
     },
     {
       "address": "0x9b9eb2232b951d9f224a6205261019a6581e31c5",
@@ -3301,14 +3322,6 @@
       "type": "CEX"
     },
     {
-      "address": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
-      "balances": {
-        "ethereum": 175063.88
-      },
-      "label": "",
-      "type": ""
-    },
-    {
       "address": "0x8a6397d9d6d3848affd1896bc230a61f72b5cf63",
       "balances": {
         "ethereum": 175000.0
@@ -3341,20 +3354,20 @@
       "type": "CUSTODY"
     },
     {
-      "address": "0xf8191d98ae98d2f7abdfb63a9b0b812b93c873aa",
-      "balances": {
-        "ethereum": 170658.0
-      },
-      "label": "",
-      "type": ""
-    },
-    {
       "address": "0x4364cfcead8a5ed420b6b0213f5d43723285f53e",
       "balances": {
         "ethereum": 169935.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
+    },
+    {
+      "address": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+      "balances": {
+        "ethereum": 169226.0
+      },
+      "label": "",
+      "type": ""
     },
     {
       "address": "0x5f1fa9e968ffb6b9ff7cc811db6bb38c2d6b76b4",
@@ -3376,14 +3389,6 @@
       "address": "0x9f7df19b428d152c6889ede80df7e376c20fa82c",
       "balances": {
         "ethereum": 166661.0
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
-    },
-    {
-      "address": "0x173810f8ca9c4c631aeb1d6c36d007f054fee980",
-      "balances": {
-        "ethereum": 165676.13
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -3425,6 +3430,22 @@
       "cb_last_flow_amount": 12800
     },
     {
+      "address": "0x173810f8ca9c4c631aeb1d6c36d007f054fee980",
+      "balances": {
+        "ethereum": 158888.0
+      },
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
+    },
+    {
+      "address": "0xbf90664017218ac7d9db5ae0c84873628e9ae1ae",
+      "balances": {
+        "ethereum": 158067.0
+      },
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
+    },
+    {
       "address": "0x71d17490f20af7370951ca1a18612ef8e8c44b4c",
       "balances": {
         "ethereum": 156476.0
@@ -3459,7 +3480,7 @@
     {
       "address": "0x3c9df24f248ff949161a5a43bbf6dd69378d7799",
       "balances": {
-        "ethereum": 153562.15
+        "ethereum": 153811.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -3468,14 +3489,6 @@
       "address": "0x6fb5b4de0a78ca2f591bbca4d8764e3a8c7df5c7",
       "balances": {
         "ethereum": 149752.0
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
-    },
-    {
-      "address": "0xbf90664017218ac7d9db5ae0c84873628e9ae1ae",
-      "balances": {
-        "ethereum": 149509.01
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -3503,14 +3516,6 @@
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
-    },
-    {
-      "address": "0x91d40e4818f4d4c57b4578d9eca6afc92ac8debe",
-      "balances": {
-        "ethereum": 146028.44
-      },
-      "label": "OKX",
-      "type": "CEX"
     },
     {
       "address": "0xd6301910c7a6884ce556c22cb8e3ed1b24264ead",
@@ -3612,7 +3617,7 @@
     {
       "address": "0xff8a035ea6c80673f741c2265985ed976a40d390",
       "balances": {
-        "ethereum": 136681.18
+        "ethereum": 136681.0
       },
       "label": "OKX",
       "type": "CEX"
@@ -3750,7 +3755,7 @@
         "ethereum": 31490.0,
         "bsc": 55423.9,
         "optimism": 18702.49,
-        "polygon": 13153.92
+        "polygon": 13154.0
       },
       "label": "BitGo MultiSig",
       "type": "CUSTODY"
@@ -3886,7 +3891,7 @@
     {
       "address": "0x85b722aad2468e4794485df3bbbe1148aba070be",
       "balances": {
-        "polygon": 107100.75
+        "polygon": 107101.0
       },
       "label": "Fresh Wallet",
       "type": "FRESH",
@@ -3933,6 +3938,16 @@
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
+    },
+    {
+      "address": "0x84b38bc60f3bd82640ecefa320dab2be62e2da15",
+      "balances": {
+        "ethereum": 105809.0
+      },
+      "label": "",
+      "type": "",
+      "last_flow": 1797495611,
+      "last_flow_amount": -105809.0
     },
     {
       "address": "0xede7aa9de183dbc9bcc60221904815ce819e48e3",
@@ -4130,19 +4145,10 @@
     {
       "address": "0x377b8ce04761754e8ac153b47805a9cf6b190873",
       "balances": {
-        "ethereum": 95142.0
+        "ethereum": 94928.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
-    },
-    {
-      "address": "0xf440139a62b2b939699c5b3e09f88e40464ab9bc",
-      "balances": {
-        "ethereum": 92194.62,
-        "polygon": 1958.1
-      },
-      "label": "Exchange/Bot",
-      "type": "CEX"
     },
     {
       "address": "0x24f0739f57eeb44b38cca963eb033b8ac35bdf07",
@@ -4178,6 +4184,15 @@
       "last_flow": 1792518947,
       "last_flow_amount": 94066.16048230627,
       "label_source": "auto_fresh"
+    },
+    {
+      "address": "0xf440139a62b2b939699c5b3e09f88e40464ab9bc",
+      "balances": {
+        "ethereum": 92119.0,
+        "polygon": 1958.0
+      },
+      "label": "Exchange/Bot",
+      "type": "CEX"
     },
     {
       "address": "0xaaa05771c51e694304270667d891818f10ae59d0",
@@ -4292,6 +4307,14 @@
       "type": ""
     },
     {
+      "address": "0x3219ee41d225b55ae08b2d8031e211835f2d518c",
+      "balances": {
+        "ethereum": 80331.0
+      },
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG"
+    },
+    {
       "address": "0xe509e12f3ddf25b850fe563838c6c539d5165854",
       "balances": {
         "ethereum": 80196.0
@@ -4303,14 +4326,6 @@
       "address": "0xfc41eb904b4ddcbc41309db16771e9f251da25c6",
       "balances": {
         "ethereum": 80106.0
-      },
-      "label": "MultiSig/Contract",
-      "type": "MULTISIG"
-    },
-    {
-      "address": "0x3219ee41d225b55ae08b2d8031e211835f2d518c",
-      "balances": {
-        "ethereum": 80000.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -4609,7 +4624,7 @@
     {
       "address": "0x7d328f5d5f4640f81b2f93d2903ec0a6c030eed6",
       "balances": {
-        "ethereum": 64275.45
+        "ethereum": 64228.0
       },
       "label": "MultiSig/Contract",
       "type": "MULTISIG"
@@ -4625,7 +4640,7 @@
     {
       "address": "0x1347378b1d0eb69d3462e09b3dfa2fe28ebe74ec",
       "balances": {
-        "polygon": 62873.93
+        "polygon": 62874.0
       },
       "label": "",
       "type": ""
@@ -4829,7 +4844,7 @@
     {
       "address": "0xa85c29b94f8a22a7268facee89ef4eca051be2ce",
       "balances": {
-        "polygon": 55265.6
+        "polygon": 55266.0
       },
       "label": "",
       "type": ""
@@ -7418,7 +7433,8 @@
     {
       "address": "0x57f257e58b1831e4e57815026e889203c4338c22",
       "balances": {
-        "arbitrum": 114.0
+        "arbitrum": 114.0,
+        "ethereum": 2.0
       },
       "label": "",
       "type": ""
@@ -7448,7 +7464,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 83778,
-          "balance": 211517,
+          "balance": 214645,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -7473,7 +7489,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 57996,
-          "balance": 269172,
+          "balance": 273800,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -7491,7 +7507,7 @@
           "fresh_flow_label": "Fresh whale",
           "accumulation_source": "holder_built",
           "accumulation_source_label": "Holder-built",
-          "flow_score": 116611.72
+          "flow_score": 116083.68
         },
         {
           "address": "0x3fb3987f1ad51c7a4bd0489eec5e5d749c5992a7",
@@ -7624,7 +7640,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": -77435,
-          "balance": 320000,
+          "balance": 321370,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -7644,15 +7660,15 @@
           "seller_profile_label": "External outflow",
           "cex_outflow_ratio": 0.0,
           "external_outflow_ratio": 0.9118,
-          "sell_pressure_score": 183293.87,
-          "flow_score": 183293.87
+          "sell_pressure_score": 182974.35,
+          "flow_score": 182974.35
         },
         {
           "address": "0x037741ef196087b26abfb173b64d05df23fadc72",
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": -36510,
-          "balance": 389228,
+          "balance": 392434,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -7672,8 +7688,8 @@
           "seller_profile_label": "External outflow",
           "cex_outflow_ratio": 0.0,
           "external_outflow_ratio": 0.8947,
-          "sell_pressure_score": 64562.43,
-          "flow_score": 64562.43
+          "sell_pressure_score": 64450.52,
+          "flow_score": 64450.52
         },
         {
           "address": "0x85b722aad2468e4794485df3bbbe1148aba070be",
@@ -7917,7 +7933,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 105323,
-          "balance": 269172,
+          "balance": 273800,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -7966,7 +7982,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 55557,
-          "balance": 389228,
+          "balance": 392434,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -7984,7 +8000,7 @@
           "fresh_flow_label": "Fresh whale",
           "accumulation_source": "holder_built",
           "accumulation_source_label": "Holder-built",
-          "flow_score": 98936.67
+          "flow_score": 98774.71
         },
         {
           "address": "0xdfd84bcf809e6f979fa45f620ad548c7637df4e3",
@@ -8027,7 +8043,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 13848,
-          "balance": 211517,
+          "balance": 214645,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -8045,7 +8061,7 @@
           "fresh_flow_label": "Fresh whale",
           "accumulation_source": "holder_built",
           "accumulation_source_label": "Holder-built",
-          "flow_score": 21173.4
+          "flow_score": 21140.37
         },
         {
           "address": "0xb51bf9029d778899d42e96ebcdc0498bd061006d",
@@ -8240,7 +8256,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": -133279,
-          "balance": 281041,
+          "balance": 395640,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -8268,7 +8284,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": -27507,
-          "balance": 320000,
+          "balance": 321370,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -8288,8 +8304,8 @@
           "seller_profile_label": "External outflow",
           "cex_outflow_ratio": 0.0,
           "external_outflow_ratio": 0.9706,
-          "sell_pressure_score": 48509.9,
-          "flow_score": 48509.9
+          "sell_pressure_score": 48469.58,
+          "flow_score": 48469.58
         },
         {
           "address": "0xabf2c6f0fe7d6da703b4b9cb7f895459f74715c7",
@@ -9105,7 +9121,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 7233,
-          "balance": 389228,
+          "balance": 392434,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -9123,7 +9139,7 @@
           "fresh_flow_label": "Fresh whale",
           "accumulation_source": "holder_built",
           "accumulation_source_label": "Holder-built",
-          "flow_score": 10116.25
+          "flow_score": 10113.51
         },
         {
           "address": "0x1b23a4de95fd23fc2eeb423f2eed64b0ecc7dae6",
@@ -9186,7 +9202,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 1721,
-          "balance": 269172,
+          "balance": 273800,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -9204,7 +9220,7 @@
           "fresh_flow_label": "Fresh whale",
           "accumulation_source": "holder_built",
           "accumulation_source_label": "Holder-built",
-          "flow_score": 2351.91
+          "flow_score": 2351.44
         },
         {
           "address": "0xc1f660d2aedbe74337b93f2ba0e0fe64f6a932b6",
@@ -9416,7 +9432,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": -299604,
-          "balance": 320000,
+          "balance": 321370,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -9444,7 +9460,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": -161228,
-          "balance": 281041,
+          "balance": 395640,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -9535,7 +9551,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": -31385,
-          "balance": 211517,
+          "balance": 214645,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -9555,8 +9571,8 @@
           "seller_profile_label": "External outflow",
           "cex_outflow_ratio": 0.0,
           "external_outflow_ratio": 0.8837,
-          "sell_pressure_score": 62230.71,
-          "flow_score": 62230.71
+          "sell_pressure_score": 61959.25,
+          "flow_score": 61959.25
         },
         {
           "address": "0xb51bf9029d778899d42e96ebcdc0498bd061006d",
@@ -10002,7 +10018,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 395032,
-          "balance": 269172,
+          "balance": 273800,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -10027,7 +10043,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 386054,
-          "balance": 211517,
+          "balance": 214645,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -10093,7 +10109,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 292409,
-          "balance": 389228,
+          "balance": 392434,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -10118,7 +10134,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 214833,
-          "balance": 281041,
+          "balance": 395640,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -10143,7 +10159,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 200387,
-          "balance": 320000,
+          "balance": 321370,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -11687,7 +11703,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 395032,
-          "balance": 269172,
+          "balance": 273800,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -11712,7 +11728,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 386054,
-          "balance": 211517,
+          "balance": 214645,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -11760,7 +11776,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 292409,
-          "balance": 389228,
+          "balance": 392434,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -11785,7 +11801,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 214833,
-          "balance": 281041,
+          "balance": 395640,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -11810,7 +11826,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 200387,
-          "balance": 320000,
+          "balance": 321370,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -14069,7 +14085,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 395032,
-          "balance": 269172,
+          "balance": 273800,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -14094,7 +14110,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 386054,
-          "balance": 211517,
+          "balance": 214645,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -14142,7 +14158,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 292409,
-          "balance": 389228,
+          "balance": 392434,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -14167,7 +14183,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 214833,
-          "balance": 281041,
+          "balance": 395640,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -14192,7 +14208,7 @@
           "label": "Fresh Wallet",
           "type": "FRESH",
           "net_flow": 200387,
-          "balance": 320000,
+          "balance": 321370,
           "funded_by": "Fresh Wallet",
           "fresh_profile": "independent",
           "fresh_signal": "fresh_whale_accumulator",
@@ -15919,6 +15935,176 @@
   },
   "total_supply": 1000000000,
   "cb_prime_transfers": [
+    {
+      "hash": "0xd67174c9bed8dafebb0f937205e2ea15f2c068cae9482c6a89565194d26c9ba0",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x8c950c7fcac679d94eaef3401f301a04c2ec0dd9",
+      "from_label": "Coinbase Prime",
+      "to_label": "MultiSig/Contract",
+      "value": 260770.0,
+      "timestamp": 1797445403,
+      "type": "DISTRIBUTION"
+    },
+    {
+      "hash": "0xfbe6f5363006482e3fb45292e65ba89550cbebcd665d286647abf316f4418efb",
+      "from": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "to": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "from_label": "CEX Deposit Wallet",
+      "to_label": "Coinbase Prime",
+      "value": 262537.24,
+      "timestamp": 1797445391,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x3f76263c139fe7966ebbb782a08d019ac37770648301f0c36bda92adbc16161a",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "from_label": "Coinbase Prime",
+      "to_label": "CEX Deposit Wallet",
+      "value": 73417.49,
+      "timestamp": 1797368675,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0xba769a862f853094a09bafb32435f13678ac90dc4f3312f040fde80657ce86b5",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "from_label": "Coinbase Prime",
+      "to_label": "CEX Deposit Wallet",
+      "value": 2500048.06,
+      "timestamp": 1797364439,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x1782e1da4b687a174e1654dfb7b3845c83efebe575bdeeec06e341b8d0aa02ca",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x679223eab9da16bdbf5b5d21a429a14c4f664cfa",
+      "from_label": "Coinbase Prime",
+      "to_label": "",
+      "value": 196431.98,
+      "timestamp": 1797352739,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x6f374075cb41e111ba26bf89951a9a9c9820a503b1fc9405f843292aefbff708",
+      "from": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "to": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "from_label": "CEX Deposit Wallet",
+      "to_label": "Coinbase Prime",
+      "value": 195768.66,
+      "timestamp": 1797352715,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0xc6460e62dd1210b1441445fb44f186da66fb8a994aaa7a9cbbaf1d0e11782fb8",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "from_label": "Coinbase Prime",
+      "to_label": "CEX Deposit Wallet",
+      "value": 299617.16,
+      "timestamp": 1797314015,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x8bfadf2420d238e2d7d644e0dd2c5819caadf861b358037e2d23a084e6eaa62a",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x679223eab9da16bdbf5b5d21a429a14c4f664cfa",
+      "from_label": "Coinbase Prime",
+      "to_label": "",
+      "value": 216824.1,
+      "timestamp": 1796832407,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x660f7b6f452201bbc0c1b95dbb526cb591633b8a3e758ded24e12367fb688fcc",
+      "from": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "to": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "from_label": "CEX Deposit Wallet",
+      "to_label": "Coinbase Prime",
+      "value": 223351.17,
+      "timestamp": 1796832371,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x00cee0997f719f4493d29733afeab983c3ecdc17aec874134ab8a620b4af75b0",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x679223eab9da16bdbf5b5d21a429a14c4f664cfa",
+      "from_label": "Coinbase Prime",
+      "to_label": "",
+      "value": 164600.16,
+      "timestamp": 1796662967,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x9834100b699ea6604e55228f2369c40d2aad95d8e5fa425996be93d0de6209df",
+      "from": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "to": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "from_label": "CEX Deposit Wallet",
+      "to_label": "Coinbase Prime",
+      "value": 172062.16,
+      "timestamp": 1796662751,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0xfbdc8bced4ba7056d7b4b7b155106c75c4c5d6c61fa3becf9efc10e058c99fe5",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x8d131d5b18135c4ff4a67afb7d4d2fc59ae25a2d",
+      "from_label": "Coinbase Prime",
+      "to_label": "Investor #23",
+      "value": 106703.0,
+      "timestamp": 1796478851,
+      "type": "BUY"
+    },
+    {
+      "hash": "0x68605767397e17c125fc944f074aeac0e366fd3cf96fc6faccbc4b9ed294a915",
+      "from": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "to": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "from_label": "CEX Deposit Wallet",
+      "to_label": "Coinbase Prime",
+      "value": 133478.27,
+      "timestamp": 1796478791,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0x083134426b1b612062663256832f1d33c9c28110127cfea1fe66bca6931ac370",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "from_label": "Coinbase Prime",
+      "to_label": "CEX Deposit Wallet",
+      "value": 2008805.35,
+      "timestamp": 1796340179,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0xd10814ea4c9fa90c7ab223c3e865b1ead806afa9ea5872cf75e01880164ce70c",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "from_label": "Coinbase Prime",
+      "to_label": "CEX Deposit Wallet",
+      "value": 490914.02,
+      "timestamp": 1796340179,
+      "type": "INTERNAL"
+    },
+    {
+      "hash": "0xe0e613c072b7e7ffbfecf28a92b7c92dac2e5d1143051990ad53530755d96139",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x6ac55e733dff03a54251670df0667774e8f7d28f",
+      "from_label": "Coinbase Prime",
+      "to_label": "Investor #20",
+      "value": 153785.12,
+      "timestamp": 1796333951,
+      "type": "BUY"
+    },
+    {
+      "hash": "0xd9046134cfd42b6c8bc94aea87804e51550267d79819eed751d3a5ef5f18af1a",
+      "from": "0x4cbaeb6de295bcb0fcc564adf6e53157a91f8dc1",
+      "to": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "from_label": "CEX Deposit Wallet",
+      "to_label": "Coinbase Prime",
+      "value": 155473.45,
+      "timestamp": 1796333903,
+      "type": "INTERNAL"
+    },
     {
       "hash": "0x77b0f6d41c7285fd0cf3f730aab11ae10e4e298a0b1cc46b77783500346fa600",
       "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
@@ -27431,6 +27617,72 @@
       "from_label": "0x714c\u20265b88",
       "to_label": "Bybit",
       "event_id": "0x4a6a9ba5a192f04bb3ca7a4693070f0c3cbbee4d96a483e11dea680e555b8e12"
+    },
+    {
+      "tx_hash": "0xab431b1d39b2952f5f40be8246458b1979f17fd9b61f99f44c721e9b6e3bb0d9",
+      "from": "0x0d0707963952f2fba59dd06f2b425ace40b492fe",
+      "to": "0xc882b111a75c0c657fc507c04fbfcd2cc984f071",
+      "value": 246091.43,
+      "timestamp": 1797481739,
+      "type": "CEX_WITHDRAWAL",
+      "from_label": "Gate.io",
+      "to_label": "0xc882\u2026f071",
+      "event_id": "0xab431b1d39b2952f5f40be8246458b1979f17fd9b61f99f44c721e9b6e3bb0d9"
+    },
+    {
+      "tx_hash": "0xfa0be60885731cacb1fa373e30b0e76010554cd7b83d2b852a5145a008f29f7b",
+      "from": "0xb0a27099582833c0cb8c7a0565759ff145113d64",
+      "to": "0x4a4aaa0155237881fbd5c34bfae16e985a7b068d",
+      "value": 1293113.27,
+      "timestamp": 1797493571,
+      "type": "CEX_DEPOSIT",
+      "from_label": "0xb0a2\u20263d64",
+      "to_label": "OKX",
+      "event_id": "0xfa0be60885731cacb1fa373e30b0e76010554cd7b83d2b852a5145a008f29f7b"
+    },
+    {
+      "tx_hash": "0xa5b7f2d56d34e1faecef04511beeeb3a6f2c48cf5ca3ce8592843443fac91b9c",
+      "from": "0x3d5dc8d8ef62348e8e2e1abe4aa6d1153b48f232",
+      "to": "0x84b38bc60f3bd82640ecefa320dab2be62e2da15",
+      "value": 105809.0,
+      "timestamp": 1797495443,
+      "type": "TRANSFER",
+      "from_label": "Fresh Wallet",
+      "to_label": "0x84b3\u2026da15",
+      "event_id": "0xa5b7f2d56d34e1faecef04511beeeb3a6f2c48cf5ca3ce8592843443fac91b9c"
+    },
+    {
+      "tx_hash": "0x5be676194b64bb9c328db734bd5b45b7375f620d3e5198ff9e0df6a07fa36d8f",
+      "from": "0x84b38bc60f3bd82640ecefa320dab2be62e2da15",
+      "to": "0x2a3e01a0cfe03ce1fbfde6ca315018d036c783f2",
+      "value": 105809.0,
+      "timestamp": 1797495611,
+      "type": "CEX_DEPOSIT",
+      "from_label": "0x84b3\u2026da15",
+      "to_label": "Exchange/Bot",
+      "event_id": "0x5be676194b64bb9c328db734bd5b45b7375f620d3e5198ff9e0df6a07fa36d8f"
+    },
+    {
+      "tx_hash": "0xee2ae7a176b335886350ac8d5e13df36dbfabff857254e935af333fb5d389398",
+      "from": "0x690c3eebf6ee237f00fc96f9766282f096c191cc",
+      "to": "0x3d5dc8d8ef62348e8e2e1abe4aa6d1153b48f232",
+      "value": 219296.27,
+      "timestamp": 1797495635,
+      "type": "TRANSFER",
+      "from_label": "0x690c\u202691cc",
+      "to_label": "Fresh Wallet",
+      "event_id": "0xee2ae7a176b335886350ac8d5e13df36dbfabff857254e935af333fb5d389398"
+    },
+    {
+      "tx_hash": "0xdb7c0882f2ad1b73f14da258dab2a48bd7cf9b62f315b92cf74ecf3394cfbfb5",
+      "from": "0x2a3e01a0cfe03ce1fbfde6ca315018d036c783f2",
+      "to": "0xf8191d98ae98d2f7abdfb63a9b0b812b93c873aa",
+      "value": 101740.46,
+      "timestamp": 1797496019,
+      "type": "CEX_WITHDRAWAL",
+      "from_label": "Exchange/Bot",
+      "to_label": "0xf819\u202673aa",
+      "event_id": "0xdb7c0882f2ad1b73f14da258dab2a48bd7cf9b62f315b92cf74ecf3394cfbfb5"
     }
   ],
   "governance": {
