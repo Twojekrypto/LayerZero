@@ -22,6 +22,17 @@ ADDR = "0x" + "1" * 40
 
 
 class DataIntegrityTests(unittest.TestCase):
+    def test_source_probe_reports_partial_outage_without_updating_snapshot(self):
+        with patch.object(balances, "API_KEY", "test"), \
+             patch.object(balances, "fetch_rpc_balance_batch", side_effect=[{balances.UNLOCK_WALLET: 0}, {}]), \
+             patch.object(flows, "get_current_block", side_effect=[1000, 0]), \
+             patch.object(flows, "get_zro_transfers", return_value=[]) as transfers, \
+             patch.object(balances, "atomic_json_dump") as dump, patch.object(balances.time, "sleep"):
+            result = balances.check_sources()
+        self.assertEqual(result, {"ethereum": (True, True), "arbitrum": (False, False)})
+        transfers.assert_called_once_with(balances.UNLOCK_WALLET, "ethereum", 1, 1000, 1000)
+        dump.assert_not_called()
+
     def test_holder_scan_reads_past_etherscan_free_tier_page(self):
         responses = [
             {"status": "1", "result": [dict(blockNumber=str(i)) for i in range(1, 1001)]},
@@ -277,6 +288,31 @@ class DataIntegrityTests(unittest.TestCase):
                                                 "total_supply":1000, "last_updated":"2026-11-16T10:00:00Z"}})
         self.assertEqual(data["meta"]["market_cap"], 0)
         self.assertEqual(data["meta"]["fdv"], 2000)
+
+    def test_rejected_etherscan_key_is_not_reused_by_scanners_with_cached_urls(self):
+        url = "https://api.etherscan.io/v2/api?chainid=1&apikey=first"
+        replies = [io.BytesIO(b'{"status":"0","result":"Invalid API Key (#err2)"}'),
+                   io.BytesIO(b'{"status":"1","result":"12"}'), io.BytesIO(b'{"status":"1","result":"13"}')]
+        with contextlib.redirect_stdout(io.StringIO()), \
+             patch.object(utils, "_api_keys", ["first", "second"]), patch.object(utils, "_rejected_keys", set()), \
+             patch.object(utils, "_current_key_idx", 0), \
+             patch.object(utils, "urlopen", side_effect=replies) as request, patch.object(utils.time, "sleep"):
+            self.assertEqual(utils.fetch_json(url)["result"], "12")
+            self.assertEqual(utils.fetch_json(url)["result"], "13")
+            self.assertEqual([parse_qs(urlsplit(req.args[0].full_url).query)["apikey"][0]
+                              for req in request.call_args_list], ["first", "second", "second"])
+
+    def test_validation_block_stops_only_etherscan_calls_for_this_process(self):
+        url = "https://api.etherscan.io/v2/api?chainid=1&apikey=first"
+        responses = [io.BytesIO(b'{"status":"0","result":"Too many invalid api key attempts"}'),
+                     io.BytesIO(b'{"value":12}')]
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(utils, "_api_keys", ["first"]), \
+             patch.object(utils, "_validation_blocked", False, create=True), \
+             patch.object(utils, "urlopen", side_effect=responses) as request:
+            self.assertIsNone(utils.fetch_json(url))
+            self.assertIsNone(utils.fetch_json(url))
+            self.assertEqual(utils.fetch_json("https://example.test/price"), {"value": 12})
+            self.assertEqual(request.call_count, 2)
 
     def test_rate_limit_retries_with_a_single_key(self):
         class Response(io.BytesIO):

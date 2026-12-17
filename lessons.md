@@ -195,3 +195,10 @@
 - Hourly Monitor zatrzymywal sie przed skanerami transferow, bo nie powiodlo sie zadne z 552 zapytan o salda. Dzienny skan zalogowal tez `Invalid API Key` z Etherscan. Salda ETH i ARB pobieramy teraz grupami z publicznego RPC przez `balanceOf`, z Etherscan dla brakujacych odczytow i pozostalych sieci.
 - Brak lub blad odpowiedzi to nie zerowe saldo. Dopasowujemy odpowiedzi RPC po identyfikatorze, a przy calkowitej awarii Hourly Monitor zglasza ostrzezenie i kontynuuje inne kroki bez nadpisywania sald ani daty ich aktualizacji. Walidacja snapshotu nadal blokuje publikacje przy anomalii.
 - Globalne top 500 moze nie obejmowac zadnego posiadacza z istotnym dla nas saldem ARB. Dolaczamy do niego sledzonych holderow z osobnego top 100 Arbitrum, bez zwiekszania limitow skanow pozostalych sieci.
+
+## Dashboard i GitHub Actions 2026-12-17
+
+- Hourly po dlugim Daily startowal z SHA zdarzenia. Rebase dwoch wygenerowanych snapshotow powodowal konflikty mimo wspolnej kolejki. Oba zadania piszace pobieraja master w chwili startu, porownuja HEAD przed publikacja i nie lacza plikow JSON. Gdy master sie zmieni, wynik jest pomijany z ostrzezeniem.
+- Blad klucza Etherscan nie jest limitem RPC. Odrzucony klucz pomijamy takze dla URL zbudowanych wczesniej; po blokadzie weryfikacji zatrzymujemy kolejne zapytania do Etherscan w tym procesie. Hourly Monitor z opcja diagnostics sprawdza RPC i odczyt transferow ETH/ARB bez publikacji ani alertow.
+- Cena, salda i Flows maja rozne daty i zakres. Zielony status ceny nie oznacza aktualnych danych on-chain. Pokazujemy czasy i pokrycie osobno, a trend CEX konczymy na ostatnim zaindeksowanym transferze zamiast dopisywac zera za kolejne dni. Zwykle przesuniecia nie sa dodatnim przeplywem.
+- Szerokosci kolumn Coinbase definiuje CSS, nie style inline. Kontrola Chrome: trzy zakladki na 11 szerokosciach 320-1366 px, filtry, sortowanie, odtwarzanie URL, szczegoly na telefonie i cena zapasowa przy HTTP 429. Ikony z obcych domen moga byc blokowane przez CSP, dlatego link DeBank dziala bez zewnetrznego obrazka.

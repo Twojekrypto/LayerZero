@@ -155,6 +155,28 @@ def get_recent_unlock_transfers(since_hours=2):
     return new_recipients
 
 
+def check_sources():
+    """Probe the real balance and flow readers without scanning or saving a snapshot."""
+    from generate_flows import get_current_block, get_zro_transfers
+
+    results = {}
+    for chain in BALANCE_RPC_URLS:
+        rpc_ok = UNLOCK_WALLET in fetch_rpc_balance_batch(chain, [UNLOCK_WALLET])
+        chain_id = CHAINS[chain]
+        block = get_current_block(chain_id) if API_KEY else 0
+        flows_ok = False
+        if block > 0:
+            time.sleep(0.35)
+            try:
+                # Even an empty transfer list is valid for this single block.
+                get_zro_transfers(UNLOCK_WALLET, chain, chain_id, block, block)
+                flows_ok = True
+            except RuntimeError as error:
+                print(f"::warning::{error}")
+        results[chain] = (rpc_ok, flows_ok)
+    return results
+
+
 def main(*, allow_unavailable=False):
     with open(DATA_PATH) as f:
         data = json.load(f)
@@ -332,4 +354,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-unavailable", action="store_true",
                         help="Warn instead of failing if all balance providers are unavailable.")
-    main(allow_unavailable=parser.parse_args().allow_unavailable)
+    parser.add_argument("--check-sources", action="store_true", help="Probe ETH/ARB without writing files.")
+    args = parser.parse_args()
+    if args.check_sources:
+        results = check_sources()
+        lines = ["| Network | RPC balances | Etherscan transfers |", "| --- | --- | --- |"]
+        for chain, (rpc_ok, flows_ok) in results.items():
+            lines.append(f"| {chain} | {'OK' if rpc_ok else 'Unavailable'} | {'OK' if flows_ok else 'Unavailable'} |")
+            if not (rpc_ok and flows_ok):
+                print(f"::warning::{chain}: provider coverage is incomplete. See the diagnostic summary.")
+        report = "\n".join(lines)
+        print(report)
+        if os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                print(report, file=summary)
+        if not any(any(pair) for pair in results.values()):
+            raise SystemExit("No ETH/ARB provider responded successfully")
+    else:
+        main(allow_unavailable=args.allow_unavailable)

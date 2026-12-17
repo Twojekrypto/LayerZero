@@ -7,21 +7,24 @@ on:
   workflow_dispatch:
     # Allow manual trigger
 
-concurrency:
-  group: layerzero-data-writer
-  cancel-in-progress: false
-
 permissions:
   contents: write
 
 jobs:
   full-scan:
+    if: github.ref == 'refs/heads/master'
+    concurrency:
+      group: layerzero-data-writer
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 180
 
     steps:
+      # A queued run's event SHA may predate the preceding writer's push.
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          ref: master
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -29,9 +32,10 @@ jobs:
           python-version: '3.11'
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '24'
+          package-manager-cache: false
 
       - name: Fetch holder data from Etherscan + Alchemy fallback
         env:
@@ -76,11 +80,16 @@ jobs:
             flow-cache-
 
       - name: Generate real flow data from on-chain transfers
+        id: flows
         continue-on-error: true
         env:
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
           ETHERSCAN_API_KEY_2: ${{ secrets.ETHERSCAN_API_KEY_2 }}
         run: python generate_flows.py
+
+      - name: Report stale flow data
+        if: steps.flows.outcome == 'failure'
+        run: echo "::warning::Flow refresh failed. Retaining the last successful flow timestamp and data. Check Etherscan access."
 
       - name: Restore label cache
         uses: actions/cache@v4
@@ -108,8 +117,19 @@ jobs:
 
       - name: Check for changes
         id: changes
+        shell: bash
         run: |
-          git diff --quiet zro_data.json holders_multichain.json scan_state.json fresh_cache.json 2>/dev/null && echo "changed=false" >> $GITHUB_OUTPUT || echo "changed=true" >> $GITHUB_OUTPUT
+          if git diff --quiet zro_data.json holders_multichain.json scan_state.json fresh_cache.json label_cache.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          remote=$(git ls-remote --exit-code origin refs/heads/master | cut -f1)
+          if [[ "$remote" != "$(git rev-parse HEAD)" ]]; then
+            echo "::warning::Master advanced during the scan. Discarding outdated results; the next scan will use the new snapshot."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push
         if: steps.changes.outputs.changed == 'true'
@@ -117,10 +137,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add zro_data.json holders_multichain.json scan_state.json fresh_cache.json label_cache.json
-          git commit -m "📊 Daily holder scan $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git pull --rebase origin master
-          python sanitize_zro_data.py --fail-on-anomaly
-          npm test
-          git add zro_data.json holders_multichain.json
-          git diff --cached --quiet || git commit -m "Normalize snapshot after rebase"
-          git push
+          git commit -m "Daily holder scan $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push origin HEAD:master

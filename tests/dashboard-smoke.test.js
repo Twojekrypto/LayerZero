@@ -248,8 +248,44 @@ test('CEX registry and anti-CEX heuristics are centralized and refined', () => {
   assert.doesNotMatch(freshWalletHelpers, /multiple_cex_deposits/);
 });
 
-test('page copy clearly distinguishes live price from indexed snapshot data', () => {
-  assert.match(indexHtml, /Live ZRO Price \+ Indexed On-Chain Snapshot/);
+test('CEX trend ends with the indexed feed rather than filling later dates with zeros', () => {
+  const chart = {};
+  const context = { document: { addEventListener() {}, getElementById() { return chart; } } };
+  const vm = require('node:vm');
+  vm.runInNewContext(appJs, context);
+  vm.runInNewContext('DATA = {meta: {}, whale_transfers: []}; renderNetFlowTrend()', context);
+  assert.match(chart.textContent, /No indexed whale transfers/);
+  vm.runInNewContext(`DATA.whale_transfers = [
+    { timestamp: Date.UTC(2026, 11, 3) / 1000, type: 'CEX_DEPOSIT', value: 100000 },
+    { timestamp: Date.UTC(2026, 11, 1) / 1000, type: 'TRANSFER', value: 200000 }
+  ]; renderNetFlowTrend()`, context);
+  assert.match(chart.innerHTML, /3 Dec 2026/);
+  assert.match(chart.innerHTML, /03\.12: -100/);
+  assert.doesNotMatch(chart.innerHTML, /04\.12:/);
+});
+
+test('only transfers contributing to net flow have directional signs', () => {
+  const context = { document: { addEventListener() {} } };
+  require('node:vm').runInNewContext(appJs, context);
+  for (const type of ['BUY', 'INFLOW', 'CEX_WITHDRAWAL']) assert.equal(context.transferSign(type), '+');
+  for (const type of ['SELL', 'OUTFLOW', 'CEX_DEPOSIT']) assert.equal(context.transferSign(type), '-');
+  for (const type of ['TRANSFER', 'INTERNAL', 'DISTRIBUTION', 'UNKNOWN']) assert.equal(context.transferSign(type), '');
+  assert.equal(context.latestTransferLabel([]), '');
+  assert.equal(context.latestTransferLabel([{timestamp: 2}, {timestamp: 1}]), context.latestTransferLabel([{timestamp: 2}]));
+});
+
+test('wallet links and charts do not depend on blocked assets or invalid SVG dimensions', () => {
+  assert.match(appJs, /aria-label="Open in DeBank"/);
+  assert.doesNotMatch(appJs, /debank\.com\/favicon|<svg[^>]*height="auto"/);
+});
+
+test('page separates market, balance and flow timestamps without duplicate metrics', () => {
+  for (const id of ['m-price', 'm-circ', 'balance-status', 'flow-status', 'm-price-src']) {
+    assert.equal(extractIds(indexHtml).filter(value => value === id).length, 1, id);
+  }
+  assert.doesNotMatch(indexHtml, /Live ZRO Price \+ Indexed On-Chain Snapshot/);
+  assert.match(appJs, /meta\.balances_updated/);
+  assert.match(appJs, /meta\.flows_updated/);
   assert.match(indexHtml, /id="snapshot-banner"/);
   assert.match(indexHtml, /id="header-status-grid"/);
   assert.match(indexHtml, /id="page-loading"/);
@@ -394,9 +430,29 @@ test('holders_multichain stays aligned with snapshot metadata for tracked holder
   }
 });
 
+test('manual source diagnostics run read-only, outside the data writer', () => {
+  const [diagnostics, writer] = hourlyWorkflow.split('\n  hourly:');
+  assert.match(diagnostics, /workflow_dispatch:[\s\S]*diagnostics:[\s\S]*type: boolean/);
+  assert.match(diagnostics, /permissions:\s+contents: read/);
+  assert.match(diagnostics, /python refresh_balances\.py --check-sources/);
+  assert.doesNotMatch(diagnostics, /DISCORD|git push|contents: write/);
+  assert.match(writer, /inputs\.diagnostics != true/);
+});
+
+test('queued writers start from the branch tip and never merge generated data', () => {
+  for (const workflow of [hourlyWorkflow, fullWorkflow]) {
+    assert.match(workflow, /group: layerzero-data-writer/);
+    assert.match(workflow, /actions\/checkout@v\d+\s+with:\s+ref: master/);
+    assert.match(workflow, /git ls-remote --exit-code origin refs\/heads\/master/);
+    assert.match(workflow, /git rev-parse HEAD/);
+    assert.match(workflow, /git push origin HEAD:master/);
+    assert.doesNotMatch(workflow, /git (?:pull|rebase)|--force/);
+  }
+});
+
 test('github workflows normalize snapshots after mutating dashboard data', () => {
   assert.match(fullWorkflow, /Set up Node\.js/);
-  assert.match(fullWorkflow, /actions\/setup-node@v4/);
+  assert.match(fullWorkflow, /actions\/setup-node@v6/);
   assert.match(fullWorkflow, /Backfill fresh wallet metadata/);
   assert.match(fullWorkflow, /Normalize dashboard snapshot/);
   assert.match(fullWorkflow, /python sanitize_zro_data\.py --fail-on-anomaly/);
@@ -405,7 +461,7 @@ test('github workflows normalize snapshots after mutating dashboard data', () =>
   assert.match(fullWorkflow, /Run dashboard smoke tests/);
   assert.match(fullWorkflow, /npm test/);
   assert.match(hourlyWorkflow, /Set up Node\.js/);
-  assert.match(hourlyWorkflow, /actions\/setup-node@v4/);
+  assert.match(hourlyWorkflow, /actions\/setup-node@v6/);
   assert.match(hourlyWorkflow, /Backfill fresh metadata/);
   assert.match(hourlyWorkflow, /Normalize dashboard snapshot/);
   assert.match(hourlyWorkflow, /python sanitize_zro_data\.py --fail-on-anomaly/);

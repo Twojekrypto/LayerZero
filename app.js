@@ -89,7 +89,7 @@ function tableEmptyStateHTML(icon, title, detail='') {
 function isCompactTableMode() {
     return window.matchMedia('(max-width: 820px)').matches;
 }
-function setLoadingState(visible, title='Loading indexed snapshot', detail='Preparing premium dashboard surfaces and holder tables…') {
+function setLoadingState(visible, title='Loading indexed snapshot', detail='Loading balances and transfers…') {
     const loadingEl = document.getElementById('page-loading');
     if (!loadingEl) return;
     setText('page-loading-title', title);
@@ -189,7 +189,7 @@ function copyButtonHTML(value, label='Copy address') {
     return `<button type="button" class="h-copy-btn" data-copy="${escapeAttr(value)}" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}">${copySvg}</button>`;
 }
 function debankIconHTML(url) {
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="h-debank-icon" title="Open in DeBank" aria-label="Open in DeBank"><img src="https://debank.com/favicon.ico" width="14" height="14" alt="" aria-hidden="true" class="h-debank-favicon"></a>`;
+    return `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" class="h-debank-icon" title="Open in DeBank" aria-label="Open in DeBank">DB</a>`;
 }
 function explorerIconHTML(url, label='View on explorer') {
     const explorerSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
@@ -239,9 +239,9 @@ function getSnapshotReferenceMs() {
 function getSnapshotReferenceSec() {
     return Math.floor(getSnapshotReferenceMs() / 1000);
 }
-function getSnapshotStatusMeta() {
-    if (!DATA?.meta?.generated) return null;
-    const generatedAt = new Date(DATA.meta.generated);
+function getSnapshotStatusMeta(timestamp = DATA?.meta?.generated) {
+    if (!timestamp) return null;
+    const generatedAt = new Date(timestamp);
     const generatedMs = generatedAt.getTime();
     if (!Number.isFinite(generatedMs)) return null;
     const diff = Math.max(0, Math.floor((Date.now() - generatedMs) / 1000));
@@ -256,9 +256,6 @@ function getSnapshotStatusMeta() {
         diff,
         ageLabel,
         status,
-        chipLabel: status === 'fresh' ? 'Fresh Snapshot' : status === 'delayed' ? 'Delayed Snapshot' : 'Historical Snapshot',
-        statusColor: status === 'fresh' ? 'var(--accent-green)' : status === 'delayed' ? 'var(--accent-amber)' : 'var(--accent-orange)',
-        statusIcon: status === 'fresh' ? '🟢' : status === 'delayed' ? '🟡' : '🟠',
         absoluteLabel: generatedAt.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
     };
 }
@@ -835,7 +832,7 @@ function compactFlowSecondaryBadgeHTML(item, holder=getTrackedHolder(item.addres
     return '';
 }
 function buildFlowWalletCell(item, holder, balance, balanceUsd) {
-    return `<div class="flow-wallet-stack">${flowAddrCell(item)}<div class="flow-wallet-meta"><span class="flow-wallet-balance">${fmt(balance)} ZRO</span></div></div>`;
+    return `<div class="flow-wallet-stack">${flowAddrCell(item)}<div class="flow-wallet-meta"><span class="flow-wallet-balance">Balance ${fmt(balance)} ZRO</span></div></div>`;
 }
 function buildFlowSignalCell(item, type, scoreMeta, intensityPct, flowUsd, holder, balance) {
     const isAcc = type === 'accumulators';
@@ -926,7 +923,7 @@ function flowAddrCell(item) {
     const explorerIcon = explorerIconHTML(explorerUrl, `View ${shortA} on explorer`);
     const primaryBadge = compactFlowPrimaryBadgeHTML(item, holder);
     const secondaryBadge = compactFlowSecondaryBadgeHTML(item, holder);
-    if (item.label) {
+    if (item.label && !['whale', 'fresh wallet', 'wallet'].includes(item.label.toLowerCase())) {
         return `<div class="h-addr-two-line flow-addr-compact"><div class="h-addr-line1"><a href="${explorerUrl}" target="_blank" rel="noopener noreferrer" class="h-addr-label">${escapeHtml(item.label)}</a>${primaryBadge}</div><div class="h-addr-line2">${secondaryBadge}<span class="h-addr-hex-sm">${shortA}</span>${copyButton}${dbIcon}${explorerIcon}</div></div>`;
     }
     return `<div class="h-addr-two-line flow-addr-compact"><div class="h-addr-line1"><a href="${explorerUrl}" target="_blank" rel="noopener noreferrer" class="h-addr-hex">${shortA}</a>${primaryBadge}</div><div class="h-addr-line2">${secondaryBadge}${copyButton}${dbIcon}${explorerIcon}</div></div>`;
@@ -962,6 +959,7 @@ function applyStateFromUrl() {
     holdersSortKey = pickAllowedValue(params.get('holdersSort'), ['address', 'total', ...CHAIN_KEYS], 'total');
     holdersSortDir = pickAllowedValue(params.get('holdersDir'), ['asc', 'desc'], holdersSortKey === 'address' ? 'asc' : 'desc');
     holdersHideEntities = parseBooleanParam(params.get('holdersHide'));
+    holdersByChain = parseBooleanParam(params.get('byNetwork')) || CHAIN_KEYS.includes(holdersSortKey);
     holdersPage = parsePositiveInt(params.get('holdersPage'), 1);
 
     freshSearchQuery = params.get('freshSearch')?.trim() || '';
@@ -1010,6 +1008,7 @@ function updateUrlState(modeOverride) {
     if (holdersSortKey !== 'total') params.set('holdersSort', holdersSortKey);
     if (holdersSortDir !== 'desc') params.set('holdersDir', holdersSortDir);
     if (holdersHideEntities) params.set('holdersHide', '1');
+    if (holdersByChain) params.set('byNetwork', '1');
     if (holdersPage !== 1) params.set('holdersPage', String(holdersPage));
 
     if (freshSearchQuery) params.set('freshSearch', freshSearchQuery);
@@ -1053,6 +1052,7 @@ function updateUrlState(modeOverride) {
 function syncControlsFromState() {
     setInputValue('holders-search', holdersSearchQuery);
     setCheckboxValue('holders-hide-cex', holdersHideEntities);
+    setCheckboxValue('holders-by-chain', holdersByChain);
     setInputValue('fresh-search', freshSearchQuery);
     setActiveDataChoice('fresh-filter-pills', 'freshFilter', freshFilterMode);
     setInputValue('cb-search', cbSearchQuery);
@@ -1105,6 +1105,28 @@ function handleDelegatedInput(event) {
     }
 }
 function handleDelegatedChange(event) {
+    if (event.target.id === 'jump-section') {
+        const card = document.getElementById(event.target.value);
+        event.target.value = '';
+        if (!card) return;
+        const tab = card.closest('.tab-view').id.slice(5);
+        if (tab !== activeTab) setActiveTab(tab);
+        card.setAttribute('tabindex', '-1');
+        card.focus({preventScroll: true});
+        card.scrollIntoView({block: 'start'});
+        return;
+    }
+    if (event.target.id === 'holders-by-chain') {
+        holdersByChain = event.target.checked;
+        if (!holdersByChain && CHAIN_KEYS.includes(holdersSortKey)) {
+            holdersSortKey = 'total';
+            holdersSortDir = 'desc';
+            holdersPage = 1;
+        }
+        requestHistoryMode('push');
+        renderHolders();
+        return;
+    }
     if (event.target.id === 'holders-hide-cex') {
         holdersHideEntities = event.target.checked;
         holdersPage = 1;
@@ -1129,6 +1151,7 @@ function handleDelegatedClick(event) {
     const tabBtn = event.target.closest('.tab-btn[data-tab]');
     if (tabBtn) {
         setActiveTab(tabBtn.dataset.tab);
+        window.scrollTo(0, 0);
         return;
     }
 
@@ -1247,12 +1270,6 @@ function handleDelegatedKeydown(event) {
         navigateToExternal(row.dataset.navUrl);
     }
 }
-function handleDelegatedAssetError(event) {
-    if (!(event.target instanceof HTMLImageElement)) return;
-    if (!event.target.classList.contains('h-debank-favicon')) return;
-    const parentLink = event.target.closest('.h-debank-icon');
-    if (parentLink) parentLink.style.display = 'none';
-}
 function closeCbtTypeDropdown() {
     const menu = document.getElementById('cbt-type-menu');
     const trigger = document.getElementById('cbt-type-trigger');
@@ -1285,7 +1302,6 @@ function initEventDelegation() {
     document.addEventListener('click', handleDelegatedClick);
     document.addEventListener('pointerdown', handleDocumentPointerDown);
     document.addEventListener('keydown', handleDelegatedKeydown);
-    document.addEventListener('error', handleDelegatedAssetError, true);
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('resize', () => {
         if (!DATA) return;
@@ -1317,88 +1333,53 @@ function handlePopState() {
     renderStatefulViews();
 }
 
-// ── Price + Circulating Supply (live from CoinGecko) ──
+let priceFromNetwork = false;
 async function fetchPrice() {
     try {
-        const r=await fetch('https://api.coingecko.com/api/v3/coins/layerzero?localization=false&tickers=false&community_data=false&developer_data=false');
-        if (!r.ok) throw new Error(`CoinGecko ${r.status}`);
-        const j=await r.json();
-        if (j.market_data) {
-            const md=j.market_data;
-            const prevPrice = DATA.meta.price_usd;
-            const prevCirculating = DATA.meta.circulating_supply;
-            if (!Number.isFinite(md.current_price?.usd) || md.current_price.usd <= 0 || !Number.isFinite(md.circulating_supply) || md.circulating_supply < 0 || md.circulating_supply > DATA.meta.total_supply) throw new Error('Invalid market data');
-            DATA.meta.price_usd=md.current_price.usd;
-            DATA.meta.circulating_supply=md.circulating_supply;
-            DATA.meta.market_data_updated=md.last_updated || j.last_updated;
-            DATA.meta.market_cap=md.market_cap.usd||DATA.meta.market_cap;
-            DATA.meta.fdv=md.fully_diluted_valuation.usd||DATA.meta.fdv;
-            DATA.meta.price_change_24h=typeof md.price_change_percentage_24h === 'number' ? md.price_change_percentage_24h : DATA.meta.price_change_24h;
-            renderMetrics();
-            if (prevPrice !== DATA.meta.price_usd || prevCirculating !== DATA.meta.circulating_supply) rerenderPriceSensitiveViews();
-            const ch=md.price_change_percentage_24h;
-            if (typeof ch === 'number') {
-                document.getElementById('m-price-src').innerHTML=`Live via CoinGecko · <span style="color:${ch>=0?'var(--accent-green)':'var(--accent-rose)'}">${ch>=0?'+':''}${ch.toFixed(2)}% 24h</span>`;
-            } else {
-                setText('m-price-src', 'Live via CoinGecko');
-            }
+        const response = await fetch('https://api.coingecko.com/api/v3/coins/layerzero?localization=false&tickers=false&community_data=false&developer_data=false');
+        if (!response.ok) throw new Error(`CoinGecko ${response.status}`);
+        const coin = await response.json();
+        const market = coin.market_data;
+        const price = market?.current_price?.usd;
+        const circulating = market?.circulating_supply;
+        const updated = market?.last_updated || coin.last_updated;
+        const meta = DATA.meta;
+        if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(circulating) ||
+            circulating < 0 || circulating > meta.total_supply || !Number.isFinite(Date.parse(updated))) {
+            throw new Error('Invalid market data');
         }
-    } catch(e) {
-        console.warn('CoinGecko failed',e);
-        setText('m-price-src', DATA.meta.market_data_updated ? `Cached CoinGecko · ${new Date(DATA.meta.market_data_updated).toLocaleDateString('en-GB')}` : 'Snapshot price · date unavailable');
+        if (Date.parse(updated) < Date.parse(meta.market_data_updated)) throw new Error('Older quote');
+        const changed = price !== meta.price_usd || circulating !== meta.circulating_supply;
+        Object.assign(meta, {
+            price_usd: price, circulating_supply: circulating, market_data_updated: updated,
+            market_cap: price * circulating, fdv: price * meta.total_supply,
+            price_change_24h: market.price_change_percentage_24h,
+        });
+        priceFromNetwork = true;
+        renderMetrics();
+        if (changed) rerenderPriceSensitiveViews();
+    } catch (error) {
+        priceFromNetwork = false;
+        console.warn('Using saved CoinGecko data', error);
     }
+    updateFreshness();
 }
 
 function renderMetrics() {
-    const m=DATA.meta;
-    const totalSupply = m.total_supply || DATA.total_supply || 0;
+    const m = DATA.meta;
+    const total = m.total_supply || DATA.total_supply;
     setText('m-circ', fmt(m.circulating_supply));
-    setText('m-circ-pct', totalSupply ? ((m.circulating_supply/totalSupply)*100).toFixed(1)+'% of total' : '—');
-    setText('m-price', fmtUSD(m.price_usd));
+    setText('m-circ-pct', total && Number.isFinite(m.circulating_supply)
+        ? `${(m.circulating_supply / total * 100).toFixed(1)}% of ${fmt(total).replace('.00B', 'B')} ZRO` : '—');
+    setText('m-price', Number.isFinite(m.price_usd) ? `$${m.price_usd.toFixed(4)}` : '—');
     setText('m-mcap', fmtUSD(m.market_cap));
     setText('m-fdv', fmtUSD(m.fdv));
-    renderHeaderStatus();
-}
-function renderHeaderStatus() {
-    const container = document.getElementById('header-status-grid');
-    if (!container || !DATA?.meta) return;
-    const totalSupply = DATA.meta.total_supply || DATA.total_supply || 0;
-    const circulatingSupply = DATA.meta.circulating_supply || 0;
-    const circulatingPct = totalSupply ? ((circulatingSupply / totalSupply) * 100).toFixed(1) : '—';
-    const trackedCount = DATA.top_holders?.length || 0;
-    const freshUniverse = getFreshWalletUniverse();
-    const whaleAccumulatorCount = freshUniverse.filter(holder => holder.fresh_signal === 'fresh_whale_accumulator').length;
-    const snapshotMeta = getSnapshotStatusMeta();
-    const priceChange = Number(DATA.meta.price_change_24h);
-    const priceChangeCopy = Number.isFinite(priceChange)
-        ? `${priceChange >= 0 ? '+' : ''}${priceChange.toFixed(2)}% 24h`
-        : 'live from CoinGecko';
-    const snapshotClass = snapshotMeta ? ` is-${snapshotMeta.status}` : '';
-    const snapshotValue = snapshotMeta ? snapshotMeta.ageLabel : '—';
-    const snapshotSub = snapshotMeta ? `${snapshotMeta.chipLabel} · ${snapshotMeta.absoluteLabel}` : 'Indexed snapshot status unavailable';
-
-    container.innerHTML = `
-        <div class="header-status-card">
-            <span class="header-status-label">Live Price</span>
-            <span class="header-status-value">${fmtUSD(DATA.meta.price_usd)}</span>
-            <span class="header-status-sub${Number.isFinite(priceChange) ? (priceChange >= 0 ? ' positive' : ' negative') : ''}">${priceChangeCopy}</span>
-        </div>
-        <div class="header-status-card">
-            <span class="header-status-label">Circulating</span>
-            <span class="header-status-value">${fmt(circulatingSupply)}</span>
-            <span class="header-status-sub">${circulatingPct}% of 1B supply</span>
-        </div>
-        <div class="header-status-card">
-            <span class="header-status-label">Tracked Wallets</span>
-            <span class="header-status-value">${trackedCount.toLocaleString()}</span>
-            <span class="header-status-sub">${whaleAccumulatorCount} whale accumulators flagged</span>
-        </div>
-        <div class="header-status-card header-status-card-accent${snapshotClass}">
-            <span class="header-status-label">Snapshot Age</span>
-            <span class="header-status-value">${snapshotValue}</span>
-            <span class="header-status-sub">${snapshotSub}</span>
-        </div>
-    `;
+    const change = m.price_change_24h;
+    const delta = document.getElementById('m-change');
+    delta.textContent = Number.isFinite(change) ? `${change >= 0 ? '+' : ''}${change.toFixed(2)}% · 24h` : '24h change unavailable';
+    delta.className = Number.isFinite(change) ? (change >= 0 ? 'positive' : 'negative') : '';
+    setText('m-tracked', DATA.top_holders.length.toLocaleString('en-US'));
+    setText('m-fresh', `${getFreshWalletUniverse().length} fresh · ≥10K ZRO`);
 }
 function rerenderPriceSensitiveViews() {
     renderHolders();
@@ -1424,68 +1405,56 @@ function renderNetworkStats() {
 }
 
 function renderChains() {
-    const trackedBalances = DATA.meta?.integrity?.tracked_chain_balances || {};
-    const anomalies = DATA.meta?.integrity?.chain_balance_anomalies || [];
-    const entries=Object.entries(DATA.chains).map(([chain, config]) => [chain, {
+    const integrity = DATA.meta.integrity || {};
+    const entries = Object.entries(DATA.chains).map(([key, config]) => ({
         ...config,
-        holders: DATA.top_holders.filter(holder => Number(holder.balances?.[chain] || 0) > 0).length,
-        trackedBalance: trackedBalances[chain] || 0,
-        configuredSupply: config.supply || 0,
-        anomalous: anomalies.some(item => item.chain === chain),
-    }]).sort((a,b)=>b[1].trackedBalance-a[1].trackedBalance);
-    const totalTracked=entries.reduce((sum,[,config])=>sum+config.trackedBalance,0);
-    const configuredTotal=entries.reduce((sum,[,config])=>sum+config.configuredSupply,0);
-    const totalHolders=entries.reduce((s,[,c])=>s+c.holders,0);
-    const maxTracked=Math.max(...entries.map(([,c])=>c.trackedBalance), 0);
-    const maxHolders=Math.max(...entries.map(([,c])=>c.holders));
-    const totalDriftPct = configuredTotal ? ((totalTracked - configuredTotal) / configuredTotal) * 100 : 0;
-    const snapshotSupplySynced = entries.some(([, config]) => config.supply_source === 'indexed_holder_snapshot');
-    const noteClass = anomalies.length || Math.abs(totalDriftPct) > 0.5 ? ' warn' : '';
-    const noteText = anomalies.length
-        ? `Using indexed holder balances for distribution. ${anomalies.length} chain snapshot${anomalies.length > 1 ? 's' : ''} currently exceed configured supply, so treat per-chain supply as approximate until the dataset is regenerated.`
-        : snapshotSupplySynced
-            ? 'Indexed balances and tracked wallets per chain. The same wallet can appear on several chains; counts are not global holder totals.'
-            : 'Indexed balances and tracked wallets per chain; this is a sample of holders.';
-    const limitedChains = entries.filter(([, c]) => ['CSV', 'preserved_snapshot'].includes(c.balance_source)).map(([, c]) => c.short);
-    const coverageNote = limitedChains.length ? ` ${limitedChains.join(', ')}: previous/CSV balances; current on-chain coverage is unverified.` : '';
-    document.getElementById('chain-bars').innerHTML=`<div class="chain-integrity-note${noteClass}">${noteText}${coverageNote}</div>`+entries.map(([k,c])=>{
-        const pct=maxTracked ? (c.trackedBalance/maxTracked*100).toFixed(1) : '0.0';
-        const sPct=totalTracked ? (c.trackedBalance/totalTracked*100).toFixed(1) : '0.0';
-        const configuredHint = c.anomalous ? `<div class="chain-bar-sub">Cfg ${fmt(c.configuredSupply)}</div>` : '';
-        return `<a class="chain-bar-row" href="${c.explorer}" target="_blank" rel="noopener noreferrer" aria-label="Open ${c.name} explorer"><div class="chain-bar-label"><span class="chain-dot" style="background:${c.color}"></span>${c.short}</div><div class="chain-bar-track"><div class="chain-bar-fill" style="width:${pct}%;background:${c.color}">${sPct}%</div></div><div class="chain-bar-value">${fmt(c.trackedBalance)}${configuredHint}</div></a>`;
+        amount: Number(integrity.tracked_chain_balances?.[key]) || 0,
+        wallets: DATA.top_holders.filter(holder => holder.balances?.[key] > 0).length,
+    })).sort((a, b) => b.amount - a.amount);
+    const total = entries.reduce((sum, chain) => sum + chain.amount, 0);
+    const segments = [];
+    let offset = 0;
+    document.getElementById('chain-rows').innerHTML = entries.map(chain => {
+        const share = total ? chain.amount / total * 100 : 0;
+        const shareLabel = !total ? '—' : share > 0 && share < 0.01 ? '&lt;0.01%' : `${share.toFixed(2)}%`;
+        const color = /^#[a-f0-9]{6}$/i.test(chain.color) ? chain.color : '#9da6b6';
+        segments.push(`${color} ${offset}% ${offset + share}%`);
+        offset += share;
+        const source = {transfer_scan:'Scanned', preserved_snapshot:'Saved', CSV:'CSV'}[chain.balance_source] || 'Unknown';
+        return `<tr>
+            <th scope="row"><a href="${escapeHtml(chain.explorer)}" target="_blank" rel="noopener noreferrer">
+                <i class="chain-dot" style="background:${color}"></i><span>${escapeHtml(chain.name)}</span><b>${escapeHtml(chain.short)}</b></a></th>
+            <td title="${chain.amount.toLocaleString('en-US')} ZRO">${fmt(chain.amount)}</td>
+            <td>${shareLabel}</td><td>${chain.wallets.toLocaleString('en-US')}</td>
+            <td class="${source === 'Scanned' ? 'scanned' : ''}">${source}</td>
+        </tr>`;
     }).join('');
-    document.getElementById('chain-stats').innerHTML=`
-        ${entries.map(([k,c])=>{
-            const hPct=(c.holders/maxHolders*100).toFixed(0);
-            const hShare=(c.holders/totalHolders*100).toFixed(1);
-            return `<div class="chain-stat-row" style="gap:8px;align-items:center">
-                <div class="chain-stat-label" style="width:70px;flex-shrink:0"><span class="chain-dot" style="background:${c.color};width:8px;height:8px"></span>${c.short}</div>
-                <div style="flex:1;height:6px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden"><div style="height:100%;width:${hPct}%;background:${c.color};border-radius:3px"></div></div>
-                <div style="width:75px;text-align:right;font-size:12px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums">${c.holders.toLocaleString()}</div>
-                <div style="width:42px;text-align:right;font-size:10px;color:var(--text-muted)">${hShare}%</div>
-            </div>`;
-        }).join('')}`;
+    const ring = document.getElementById('chain-total');
+    ring.style.setProperty('--distribution', total ? `conic-gradient(${segments.join(',')})` : 'var(--border-default)');
+    ring.innerHTML = `<strong>${fmt(total)}</strong><span>Tracked ZRO</span>`;
+    const note = document.getElementById('chain-note');
+    const anomalies = integrity.chain_balance_anomalies?.length || 0;
+    note.classList.toggle('warn', anomalies > 0);
+    note.textContent = anomalies
+        ? `Check distribution: ${anomalies} networks exceed the configured supply.`
+        : 'Wallets may appear on multiple networks. Saved lists use previously indexed addresses.';
+    const saved = entries.filter(chain => chain.balance_source === 'preserved_snapshot');
+    if (saved.length) {
+        const mobileNote = document.createElement('span');
+        mobileNote.className = 'saved-networks';
+        mobileNote.textContent = 'Saved lists: ' + saved.map(chain => chain.short).join(', ') + '.';
+        note.append(mobileNote);
+    }
 }
-
-// ── Hodlers — pill-toggle chain filter + clean headers ──
+// Holder rankings
 const CHAIN_KEYS = ['ethereum','arbitrum','base','bsc','optimism','polygon','avalanche'];
-const CHAIN_COLORS = {ethereum:'#627EEA',arbitrum:'#2D374B',base:'#0052FF',bsc:'#F0B90B',optimism:'#FF0420',polygon:'#8247E5',avalanche:'#E84142'};
+let holdersByChain = false;
 const CHAIN_EXPLORERS = {
     ethereum:'https://etherscan.io/address/',arbitrum:'https://arbiscan.io/address/',
     base:'https://basescan.org/address/',bsc:'https://bscscan.com/address/',
     optimism:'https://optimistic.etherscan.io/address/',polygon:'https://polygonscan.com/address/',
     avalanche:'https://snowtrace.io/address/'
 };
-const CHAIN_ICONS = {
-    ethereum:'https://icons.llamao.fi/icons/chains/rsz_ethereum.jpg',
-    arbitrum:'https://icons.llamao.fi/icons/chains/rsz_arbitrum.jpg',
-    base:'https://icons.llamao.fi/icons/chains/rsz_base.jpg',
-    bsc:'https://icons.llamao.fi/icons/chains/rsz_binance.jpg',
-    optimism:'https://icons.llamao.fi/icons/chains/rsz_optimism.jpg',
-    polygon:'https://icons.llamao.fi/icons/chains/rsz_polygon.jpg',
-    avalanche:'https://icons.llamao.fi/icons/chains/rsz_avalanche.jpg'
-};
-let activeChains = new Set(CHAIN_KEYS);
 function getFilteredHolders() {
     let items=[...DATA.top_holders];
     if(holdersSearchQuery) { const q=holdersSearchQuery.toLowerCase(); items=items.filter(h=>h.address.toLowerCase().includes(q)||(h.label&&h.label.toLowerCase().includes(q))); }
@@ -1503,34 +1472,30 @@ function getDisplayBalance(h) {
 }
 function renderHolders() {
     const compactMode = isCompactTableMode();
-    const visChains=CHAIN_KEYS.filter(k=>activeChains.has(k));
-    const numCols=visChains.length;
-    // Colgroup — only visible chains
-    document.getElementById('holders-colgroup').innerHTML=
-        `<col class="hcol-rank"><col class="hcol-addr">` +
-        visChains.map(()=>`<col class="hcol-chain">`).join('') +
-        `<col class="hcol-total">`;
-    // Thead — exact Dolomite style
-    const sa=k=>{
-        if(holdersSortKey!==k) return '<span class="sort-arrow">⇅</span>';
-        return `<span class="sort-arrow active">${holdersSortDir==='desc'?'▼':'▲'}</span>`;
+    const breakdown = holdersByChain || compactMode;
+    const table = document.getElementById('holders-table');
+    table.classList.toggle('by-network', breakdown);
+    const colCount = breakdown ? CHAIN_KEYS.length + 3 : 5;
+    const networkCols = breakdown
+        ? CHAIN_KEYS.map(() => '<col class="hcol-chain">').join('') : '<col class="hcol-networks">';
+    document.getElementById('holders-colgroup').innerHTML = `<col class="hcol-rank"><col class="hcol-addr">
+        ${networkCols}<col class="hcol-total">${breakdown ? '' : '<col class="hcol-usd">'}`;
+    const header = (key, title) => {
+        const active = holdersSortKey === key;
+        const arrow = !active ? '⇅' : holdersSortDir === 'desc' ? '↓' : '↑';
+        const sort = !active ? 'none' : holdersSortDir === 'desc' ? 'descending' : 'ascending';
+        return `<th class="h-th ${key === 'address' ? '' : 'h-th-chain'}" aria-sort="${sort}" scope="col">
+            <button type="button" data-holders-sort="${key}">${title} <span aria-hidden="true">${arrow}</span></button></th>`;
     };
-    let thead=`<tr>
-        <th class="h-th">#</th>
-        <th class="h-th sortable" data-holders-sort="address">Address ${sa('address')}</th>`;
-    visChains.forEach(k=>{
-        const c=DATA.chains[k];
-        thead+=`<th class="h-th h-th-chain sortable" style="color:${c.color}" data-holders-sort="${k}">
-            <div class="h-chain-hdr"><img src="${CHAIN_ICONS[k]}" width="16" height="16" class="h-chain-icon" alt="${c.short}"><span class="h-chain-name">${c.short}</span> ${sa(k)}</div>
-        </th>`;
-    });
-    thead+=`<th class="h-th h-th-chain sortable" style="color:#fff" data-holders-sort="total">⚪ Balance ${sa('total')}</th></tr>`;
-    document.getElementById('holders-thead').innerHTML=thead;
+    const networkHeaders = breakdown ? CHAIN_KEYS.map(key => header(key, DATA.chains[key].short)).join('')
+        : '<th class="h-th" scope="col">Networks</th>';
+    document.getElementById('holders-thead').innerHTML = `<tr>
+        <th class="h-th" scope="col">#</th>${header('address','Wallet')}${networkHeaders}
+        ${header('total', 'ZRO balance')}${breakdown ? '' : '<th class="h-th h-th-chain" scope="col">Value (USD)</th>'}</tr>`;
     // Tbody
     const items=getFilteredHolders(), totalPages=Math.max(1,Math.ceil(items.length/HOLDERS_PER_PAGE));
     if(holdersPage>totalPages) holdersPage=totalPages;
     const start=(holdersPage-1)*HOLDERS_PER_PAGE, page=items.slice(start,start+HOLDERS_PER_PAGE);
-    const colCount=2+numCols+1;
     let html='';
     const price=DATA.meta.price_usd||0;
     if (!items.length) {
@@ -1565,27 +1530,26 @@ function renderHolders() {
         } else {
             addrTd=`<td class="h-td h-td-addr"${dataLabelAttr('Address')}><div class="h-addr-two-line"><div class="h-addr-line1"><a href="${dbUrl}" target="_blank" rel="noopener noreferrer" class="h-addr-hex">${shortA}</a>${copyButton}${dbIcon}</div></div></div></td>`;
         }
-        let chainCells='';
-        visChains.forEach(k=>{
-            const bal=h.balances[k]||0;
-            if (compactMode && bal <= 0) return;
-            if(bal>0){
-                const expUrl=CHAIN_EXPLORERS[k]+h.address;
-                const chainUsd=bal*price;
-                chainCells+=`<td class="h-td h-td-right"${dataLabelAttr(DATA.chains[k].short)}><a href="${expUrl}" target="_blank" rel="noopener noreferrer" style="color:${CHAIN_COLORS[k]};text-decoration:none;font-size:11px" title="${bal.toLocaleString('en-US')} ZRO on ${DATA.chains[k].name}">${fmt(bal)}</a><div class="h-usd-sub">${fmtUSD(chainUsd)}</div></td>`;
-            } else {
-                chainCells+=`<td class="h-td h-td-right"${dataLabelAttr(DATA.chains[k].short)}><span class="h-dash">—</span></td>`;
-            }
-        });
-        const balCell=`<td class="h-td h-td-right"${dataLabelAttr('Balance')} title="${dispBal.toLocaleString('en-US')} ZRO"><span class="h-bal-total">${fmt(dispBal)}</span><div class="h-usd-sub">${fmtUSD(usdVal)}</div></td>`;
+        const chainLink = (key, amount, content) => `<a class="balance-link" href="${CHAIN_EXPLORERS[key]}${h.address}"
+            target="_blank" rel="noopener noreferrer" title="${amount.toLocaleString('en-US')} ZRO on ${DATA.chains[key].name}">${content}</a>`;
+        const chainCells = breakdown ? CHAIN_KEYS.map(key => {
+            const amount = h.balances[key] || 0;
+            if (compactMode && amount <= 0) return '';
+            return `<td class="h-td h-td-right"${dataLabelAttr(DATA.chains[key].short)}>${amount > 0
+                ? chainLink(key, amount, fmt(amount)) : '<span class="h-dash">—</span>'}</td>`;
+        }).join('') : `<td class="h-td"><div class="holder-networks">${getPositiveChainBalances(h).map(([key, amount]) => {
+            const chain = DATA.chains[key];
+            return chain ? chainLink(key, amount, `<i class="chain-dot" style="background:${chain.color}"></i>${chain.short}`) : '';
+        }).join('')}</div></td>`;
+        const value = price ? fmtUSD(usdVal) : '—';
+        const balCell = `<td class="h-td h-td-right"${dataLabelAttr('ZRO balance')} title="${dispBal.toLocaleString('en-US')} ZRO">
+            <span class="h-bal-total">${fmt(dispBal)}</span>${breakdown ? `<div class="h-usd-sub">${value}</div>` : ''}</td>
+            ${breakdown ? '' : `<td class="h-td h-td-right">${value}</td>`}`;
         html+=`<tr class="h-row h-row-has-detail" ${clickableRowAttrs(dbUrl, 'Open wallet details')}${registerDetailPayload(detailKey, detailPayload)}><td class="h-td h-td-rank"${dataLabelAttr('Rank')}>${start+idx+1}</td>${addrTd}${chainCells}${balCell}</tr>`;
     });
-    if (!compactMode && items.length) {
-        for(let i=page.length;i<HOLDERS_PER_PAGE;i++) html+=`<tr class="h-row-empty">${('<td class="h-td">&nbsp;</td>').repeat(colCount)}</tr>`;
-    }
     document.getElementById('holders-tbody').innerHTML=html;
     setText('holders-count-header', `${DATA.top_holders.length.toLocaleString()} tracked`);
-    setText('holders-count-toolbar', `${items.length.toLocaleString()} visible`);
+    setText('holders-count-toolbar', items.length ? `${start + 1}–${start + page.length} of ${items.length.toLocaleString()}` : '0 matches');
     // Pagination — always visible (Dolomite constant pager)
     document.getElementById('holders-pager').innerHTML=
         pageButtonHTML('holders', -999, '«', holdersPage<=1)+
@@ -1989,7 +1953,7 @@ function cbtAddrCell(addr, label) {
         <div class="cbt-addr-main">
             <a href="${explorerUrl}" target="_blank" rel="noopener noreferrer" class="cbt-addr-name" title="${escapeAttr(addr)}">${escapeHtml(label||short)}</a>
             <button type="button" class="addr-icon-btn" data-copy="${escapeAttr(addr)}" title="Copy address" aria-label="Copy address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <a href="${dbUrl}" target="_blank" rel="noopener noreferrer" class="addr-icon-btn" title="Open in DeBank" aria-label="Open in DeBank"><img src="https://debank.com/favicon.ico" width="12" height="12" alt="" aria-hidden="true" class="h-debank-favicon" style="border-radius:2px"></a>
+            ${debankIconHTML(dbUrl)}
         </div>
         ${label ? `<div class="cbt-addr-hex">${short}</div>` : ''}
     </div>`;
@@ -2007,9 +1971,24 @@ function renderCbtDateCell(timestamp) {
 }
 
 // ─── Fixed column config (user-set widths, locked) ───
+function transferSign(type) {
+    if (['BUY', 'INFLOW', 'CEX_WITHDRAWAL'].includes(type)) return '+';
+    if (['SELL', 'OUTFLOW', 'CEX_DEPOSIT'].includes(type)) return '-';
+    return '';
+}
+function transferTone(sign) {
+    return sign === '+' ? 'val-green' : sign === '-' ? 'val-red' : '';
+}
+function latestTransferMs(transfers) {
+    return transfers.reduce((max, t) => Math.max(max, Number(t.timestamp) || 0), 0) * 1000;
+}
+function latestTransferLabel(transfers) {
+    const date = getSnapshotStatusMeta(latestTransferMs(transfers));
+    return date ? ` · Latest match: ${date.absoluteLabel}` : '';
+}
 const CBT_COLUMNS = [
-    { id:'date', header:'Date', mobileLabel:'Date', width:126, align:'left', sortable:'date', render: (t) => renderCbtDateCell(t.timestamp) },
-    { id:'from', header:'From', mobileLabel:'From', width:264, align:'left', render: (t) => {
+    { id:'date', header:'Date', mobileLabel:'Date', align:'left', sortable:'date', render: (t) => renderCbtDateCell(t.timestamp) },
+    { id:'from', header:'From', mobileLabel:'From', align:'left', render: (t) => {
         const txShort = t.hash ? t.hash.slice(0,10)+'…' : '';
         return `<div class="cbt-from-cell">
             ${cbtAddrCell(t.from, t.from_label)}
@@ -2018,9 +1997,13 @@ const CBT_COLUMNS = [
             </div>
         </div>`;
     }},
-    { id:'to', header:'To', mobileLabel:'To', width:264, align:'left', render: (t) => cbtAddrCell(t.to, t.to_label) },
-    { id:'type', header:'Type', mobileLabel:'Flow Type', width:132, align:'left', render: (t) => `<span style="color:${CBT_TYPE_COLORS[t.type]||'var(--text-primary)'};font-weight:600;font-size:12px">${CBT_TYPE_ICONS[t.type]||''} ${escapeHtml(t.type)}</span>` },
-    { id:'amount', header:'Amount', mobileLabel:'Amount', width:164, align:'right', sortable:'amount', render: (t,p) => { const out=t.type==='SELL'||t.type==='OUTFLOW'; const c=out?'#FF4444':'#00D395'; const s=out?'-':'+'; const u=p?`<div class="h-usd-sub">${fmtUSD(t.value*p)}</div>`:''; return `<div style="color:${c};font-weight:600;font-variant-numeric:tabular-nums">${s}${fmt(t.value)} ZRO</div>${u}`; }},
+    { id:'to', header:'To', mobileLabel:'To', align:'left', render: (t) => cbtAddrCell(t.to, t.to_label) },
+    { id:'type', header:'Type', mobileLabel:'Flow Type', align:'left', render: (t) => `<span style="color:${CBT_TYPE_COLORS[t.type]||'var(--text-primary)'};font-weight:600;font-size:12px">${CBT_TYPE_ICONS[t.type]||''} ${escapeHtml(t.type)}</span>` },
+    { id:'amount', header:'Amount', mobileLabel:'Amount', align:'right', sortable:'amount', render: (t,p) => {
+        const sign = transferSign(t.type);
+        const usd = p ? `<div class="h-usd-sub">${fmtUSD(t.value * p)}</div>` : '';
+        return `<div class="transfer-value ${transferTone(sign)}">${sign}${fmt(t.value)} ZRO</div>${usd}`;
+    }},
 ];
 function toggleCbtSort(key) {
     if (cbtSortKey === key) cbtSortDir = cbtSortDir === 'desc' ? 'asc' : 'desc';
@@ -2095,8 +2078,8 @@ function renderCbTransfers() {
     const start = (cbtPage - 1) * CBT_PER_PAGE;
     const pageItems = filtered.slice(start, start + CBT_PER_PAGE);
     // Stats
-    const totalIn = filtered.filter(t => t.type==='BUY'||t.type==='INFLOW').reduce((s,t)=>s+t.value,0);
-    const totalOut = filtered.filter(t => t.type==='SELL'||t.type==='OUTFLOW').reduce((s,t)=>s+t.value,0);
+    const totalIn = filtered.filter(t => transferSign(t.type) === '+').reduce((s,t)=>s+t.value,0);
+    const totalOut = filtered.filter(t => transferSign(t.type) === '-').reduce((s,t)=>s+t.value,0);
     const net = totalIn - totalOut;
     const periodLabel = cbtPeriodDays > 0 ? `last ${cbtPeriodDays}d` : 'all time';
     const statsEl = document.getElementById('cbt-stats');
@@ -2107,7 +2090,7 @@ function renderCbTransfers() {
         <div class="fresh-stat"><div class="fresh-stat-val cb-stat-val">${total}</div><div class="fresh-stat-lbl">Transactions (${periodLabel})</div></div>
     `;
     const subEl = document.getElementById('cbt-sub');
-    if(subEl) subEl.textContent = `${total} transfers (${periodLabel})`;
+    if(subEl) subEl.textContent = `≥10K ZRO${cbtTypeFilter === 'ALL' ? ' · Excludes internal' : ''}${latestTransferLabel(filtered)}`;
     // Build table
     const cols = CBT_COLUMNS;
     const colCount = cols.length;
@@ -2117,7 +2100,6 @@ function renderCbTransfers() {
     const cg = document.createElement('colgroup');
     cols.forEach(c => {
         const col = document.createElement('col');
-        col.style.width = c.width + 'px';
         col.className = `cbt-col-${c.id}`;
         cg.appendChild(col);
     });
@@ -2280,15 +2262,6 @@ function renderFlows() {
     const netTilt = accVolume - sellVolume;
     const signalStrip = document.getElementById('flow-signal-strip');
     if (signalStrip) {
-        const accLeader = allAccItems[0];
-        const sellLeader = allSellItems[0];
-        const compactLeader = (item) => {
-            if (!item) return 'None';
-            const raw = item.label || shortAddr(item.address);
-            return raw.length > 24 ? `${raw.slice(0, 22)}…` : raw;
-        };
-        const accLeaderLabel = compactLeader(accLeader);
-        const sellLeaderLabel = compactLeader(sellLeader);
         const freshOverlapTotal = freshCounts.accumulators + freshCounts.sellers;
         signalStrip.innerHTML = `
             <div class="flow-signal-stat flow-signal-stat-compact">
@@ -2302,14 +2275,14 @@ function renderFlows() {
                 <div class="flow-signal-sub">${allSellItems.length} wallets</div>
             </div>
             <div class="flow-signal-stat flow-signal-stat-compact">
-                <div class="flow-signal-label">Net tilt</div>
+                <div class="flow-signal-label">Net flow</div>
                 <div class="flow-signal-value ${netTilt >= 0 ? 'accent-green' : 'accent-rose'}">${netTilt >= 0 ? '+' : ''}${fmt(netTilt)} ZRO</div>
                 <div class="flow-signal-sub">${FLOW_COHORT_LABELS[flowCohort]} · ${currentPeriod.toUpperCase()}</div>
             </div>
             <div class="flow-signal-stat flow-signal-stat-compact flow-signal-stat-leader">
-                <div class="flow-signal-label">Leader pair</div>
-                <div class="flow-signal-value">${accLeaderLabel} / ${sellLeaderLabel}</div>
-                <div class="flow-signal-sub">${freshOverlapTotal} fresh overlaps</div>
+                <div class="flow-signal-label">Fresh wallets</div>
+                <div class="flow-signal-value">${freshOverlapTotal}</div>
+                <div class="flow-signal-sub">${freshCounts.accumulators} accumulating · ${freshCounts.sellers} selling</div>
             </div>
         `;
     }
@@ -2349,14 +2322,11 @@ function renderFlows() {
             ${pageButtonHTML(target, 1, '&rsaquo;', page>=totalPages)}
             ${pageButtonHTML(target, 999, '&raquo;', page>=totalPages)}`;
     });
-    const flowUpdated = DATA.meta?.flows_updated;
-    const contextParts = [flowUpdated ? `Flows as of ${new Date(flowUpdated).toLocaleString('en-GB', {dateStyle:'medium',timeStyle:'short'})}` : 'Flow refresh time unavailable', `${FLOW_COHORT_LABELS[flowCohort]} view`];
-    if (DATA.meta?.flow_coverage?.partial) contextParts.push('partial API coverage');
-    contextParts.push('ALL = available cached history (up to 365 days)');
-    if (hideCex) contextParts.push('quality filter on');
+    const flowDate = getSnapshotStatusMeta(DATA.meta.flows_updated || null);
+    const contextParts = [flowDate ? `Period ending ${flowDate.absoluteLabel}` : 'Flow refresh time unavailable'];
+    if (DATA.meta.flow_coverage?.partial) contextParts.push('Partial coverage');
+    if (currentPeriod === 'all') contextParts.push('Up to 365 days');
     if (flowChain !== 'all') contextParts.push(`${DATA.chains?.[flowChain]?.short || flowChain.toUpperCase()} only`);
-    const freshOverlapTotal = freshCounts.accumulators + freshCounts.sellers;
-    if (freshOverlapTotal) contextParts.push(`${freshCounts.accumulators} fresh accumulators · ${freshCounts.sellers} fresh sellers`);
     if (diagnostics?.chain_unresolved_rows) {
         contextParts.push(flowChain !== 'all'
             ? `${diagnostics.chain_unresolved_rows} unresolved rows hidden from chain filter`
@@ -2493,7 +2463,7 @@ function unlockProjectionChartHTML(v) {
     const circY=y(circ);
     return `
         <div style="margin-top:16px;font-size:12px;color:var(--text-secondary);font-weight:600">Hypothetical supply scenario (constant monthly unlock; excludes burns and other changes)</div>
-        <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Projected circulating supply from cumulative unlocks until vesting end" style="margin-top:6px">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Projected circulating supply from cumulative unlocks until vesting end" style="margin-top:6px">
             ${grid}
             <line x1="${padL}" y1="${circY}" x2="${W-padR}" y2="${circY}" stroke="var(--accent-blue,#4a9eff)" stroke-width="1" stroke-dasharray="4 3"/>
             <text x="${padL+4}" y="${circY-4}" fill="var(--accent-blue,#4a9eff)" font-size="9">now: ${Math.round(circ/1e6)}M circulating</text>
@@ -2636,8 +2606,16 @@ function renderNetFlowTrend() {
     const wt=DATA.whale_transfers||[];
     const days=netFlowDays;
     const dayMs=24*60*60*1000;
-    const end=new Date(); end.setUTCHours(0,0,0,0);
+    const latest = latestTransferMs(wt);
+    if (!latest) {
+        el.textContent = 'No indexed whale transfers for this chart.';
+        return;
+    }
+    const end = new Date(latest);
+    end.setUTCHours(0,0,0,0);
     const start=end.getTime()-(days-1)*dayMs;
+    const utcLabel = date => date.toLocaleDateString('en-GB', {dateStyle:'medium', timeZone:'UTC'});
+    const period = `${utcLabel(new Date(start))} to ${utcLabel(end)} UTC`;
     const buckets=new Map();
     for(let t=start;t<=end.getTime();t+=dayMs) buckets.set(t,0);
     let inSum=0,outSum=0;
@@ -2667,12 +2645,13 @@ function renderNetFlowTrend() {
     });
     const fmtSigned=v=>`${v>=0?'+':'−'}${fmt(Math.round(Math.abs(v)))}`;
     el.innerHTML=`
+        <div class="trend-period">${period} · Ends at the latest indexed transfer</div>
         <div class="fresh-stats" style="margin-bottom:10px">
             <div class="fresh-stat"><div class="fresh-stat-val" style="color:var(--accent-green)">+${fmt(Math.round(inSum))}</div><div class="fresh-stat-lbl">CEX withdrawals</div></div>
             <div class="fresh-stat"><div class="fresh-stat-val" style="color:var(--accent-rose)">−${fmt(Math.round(outSum))}</div><div class="fresh-stat-lbl">CEX deposits</div></div>
             <div class="fresh-stat"><div class="fresh-stat-val" style="color:${net>=0?'var(--accent-green)':'var(--accent-rose)'}">${fmtSigned(net)}</div><div class="fresh-stat-lbl">Net ${days}d${livePrice?` (${fmtUSD(Math.abs(net)*livePrice)})`:''}</div></div>
         </div>
-        <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Daily net CEX flow over last ${days} days">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Daily net CEX flow: ${period}">
             <line x1="${padL}" y1="${mid}" x2="${W-padR}" y2="${mid}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
             <text x="${padL}" y="12" fill="var(--text-muted)" font-size="10">+${fmt(Math.round(maxAbs))} ZRO</text>
             <text x="${padL}" y="${H-4}" fill="var(--text-muted)" font-size="10">−${fmt(Math.round(maxAbs))} ZRO</text>
@@ -2683,39 +2662,42 @@ function renderNetFlowTrend() {
 
 // ── Data Freshness ──
 function updateFreshness() {
-    const footerEl = document.getElementById('footer-updated');
-    const bannerEl = document.getElementById('snapshot-banner');
-    if((!footerEl && !bannerEl) || !DATA || !DATA.meta) return;
-    const freshness = getSnapshotStatusMeta();
-    if (!freshness) return;
-    const { ageLabel, status, statusIcon, statusColor, chipLabel, absoluteLabel } = freshness;
-    if (footerEl) {
-        footerEl.innerHTML = `<span style="color:${statusColor}">${statusIcon}</span> Snapshot Updated ${ageLabel} <span style="color:var(--text-muted);font-size:11px">(${absoluteLabel})</span>`;
-    }
-    if (bannerEl) {
-        const title = status === 'fresh'
-            ? `Holder snapshot was processed ${ageLabel}.`
-            : status === 'delayed'
-                ? `Indexed on-chain tables are slightly delayed and were refreshed ${ageLabel}.`
-                : `On-chain tables currently reflect an older indexed snapshot from ${absoluteLabel}.`;
-        const detail = status === 'fresh'
-            ? 'Price and circulating supply refresh from CoinGecko. Balance coverage and flow timestamps are reported separately; preserved or CSV balances may be older.'
-            : status === 'delayed'
-                ? 'Token price refreshes live from CoinGecko, while holder tables, flows, whale activity and relative ages use the latest indexed dataset available locally.'
-                : 'Token price still refreshes live from CoinGecko, but holder tables, flows, whale activity and relative ages stay tied to the last indexed dataset until zro_data.json is regenerated.';
-        bannerEl.className = `snapshot-banner snapshot-${status}`;
-        bannerEl.innerHTML = `
-            <div class="snapshot-banner-inner">
-                <span class="snapshot-chip">${chipLabel}</span>
-                <div class="snapshot-copy">
-                    <div class="snapshot-title">${title}</div>
-                    <div class="snapshot-detail">${detail}</div>
-                </div>
-            </div>`;
-    }
+    const snapshot = getSnapshotStatusMeta();
+    setText('footer-updated', snapshot ? `Snapshot processed ${snapshot.absoluteLabel}` : 'Snapshot date unavailable');
     renderHeaderStatus();
 }
 
+function renderHeaderStatus() {
+    const meta = DATA.meta;
+    const market = getSnapshotStatusMeta(meta.market_data_updated || null);
+    const balances = getSnapshotStatusMeta(meta.balances_updated || null);
+    const flows = getSnapshotStatusMeta(meta.flows_updated || null);
+    const live = priceFromNetwork && market?.status === 'fresh';
+    const sources = [
+        ['m-price-src', live ? 'CoinGecko' : 'Saved price', market],
+        ['balance-status', 'Balances', balances, meta.balance_coverage, 'requests'],
+        ['flow-status', 'Flows', flows, meta.flow_coverage, 'scans'],
+    ];
+    const details = document.getElementById('source-details');
+    details.replaceChildren();
+    for (const [id, label, date, coverage, unit] of sources) {
+        const el = document.getElementById(id);
+        const partial = coverage?.partial;
+        el.classList.toggle('warn', !!partial || date?.status !== 'fresh' || (id === 'm-price-src' && !live));
+        el.textContent = `${label} · ${date?.ageLabel || 'unknown'}${partial ? ' · partial' : ''}`;
+        const line = document.createElement('p');
+        line.textContent = `${unit ? label : 'CoinGecko price'}: ${date?.absoluteLabel || 'time unknown'}`;
+        if (unit && coverage) {
+            const success = coverage[`successful_${unit}`];
+            const failed = coverage[`failed_${unit}`];
+            if (Number.isFinite(success) && Number.isFinite(failed)) line.textContent += ` · ${success} of ${success + failed} ${unit} succeeded`;
+        }
+        details.append(line);
+    }
+    const note = document.createElement('p');
+    note.textContent = 'Times are local. Failed reads keep previous balances. Flow periods end at the last successful flow update.';
+    details.append(note);
+}
 // ── Whale Transfers ──
 let whalePageNum = 1;
 let whaleFilter = 'ALL';
@@ -2979,20 +2961,19 @@ function renderWhaleTransfers() {
         const scoreMeta = getWhaleScoreMeta(t, fromHolder, toHolder);
         const fromShort = fromResolved || (t.from.slice(0,6) + '…' + t.from.slice(-4));
         const toShort = toResolved || (t.to.slice(0,6) + '…' + t.to.slice(-4));
-        const fromCell = buildWhaleCounterpartyCell(t.from, fromShort, fromHolder, {
+        const fromCell = buildWhaleCounterpartyCell(t.from, fromResolved, fromHolder, {
             routeNote: t.type === 'CEX_WITHDRAWAL' ? 'Liquidity source' : t.type === 'CEX_DEPOSIT' ? 'Distribution source' : 'Sender',
             showTypeBadge: false,
             showCohortBadge: false,
             showBalance: false,
         });
-        const toCell = buildWhaleCounterpartyCell(t.to, toShort, toHolder, {
+        const toCell = buildWhaleCounterpartyCell(t.to, toResolved, toHolder, {
             showTypeBadge: true,
             showCohortBadge: true,
             showBalance: true,
         });
         const usdVal = price ? fmtUSD(t.value * price) : '';
-        const amtColor = t.type === 'CEX_DEPOSIT' ? 'color:#f87171' : 'color:#4ade80';
-        const amtSign = t.type === 'CEX_DEPOSIT' ? '-' : '+';
+        const amtSign = transferSign(t.type);
         const compactScoreBadge = whaleScoreBadgeHTML(scoreMeta, true);
         const whaleRowClass = [
             'whale-row',
@@ -3006,12 +2987,12 @@ function renderWhaleTransfers() {
             <td${dataLabelAttr('Type')}><span class="h-badge ${typeCls}">${typeLabel}</span></td>
             <td${dataLabelAttr('From')}>${fromCell}</td>
             <td${dataLabelAttr('To')}>${toCell}</td>
-            <td class="right whale-amount-cell" style="${amtColor};font-weight:600"${dataLabelAttr('Amount')}><div class="whale-amount-stack"><div class="whale-amount-top">${compactScoreBadge}<span>${amtSign}${fmt(t.value)} ZRO</span></div></div></td>
+            <td class="right whale-amount-cell"${dataLabelAttr('Amount')}><div class="whale-amount-stack"><div class="whale-amount-top">${compactScoreBadge}<span class="transfer-value ${transferTone(amtSign)}">${amtSign}${fmt(t.value)} ZRO</span></div></div></td>
         </tr>`;
     });
     document.getElementById('whale-tbody').innerHTML = html;
     setText('whale-count', `${filteredTotal}${whaleFilter === 'ALL' ? '' : ` / ${total}`} rows`);
-    document.getElementById('whale-sub').textContent = `${filteredTotal} ${WHALE_FILTER_LABELS[whaleFilter].toLowerCase()} in the indexed Ethereum feed`;
+    document.getElementById('whale-sub').textContent = `≥100K ZRO · indexed Ethereum feed${latestTransferLabel(filteredTransfers)}`;
     const pager = document.getElementById('whale-pager');
     pager.innerHTML = `
         ${pageButtonHTML('whale', -999, '&laquo;', whalePageNum<=1)}
@@ -3050,6 +3031,10 @@ async function init() {
     renderAllocation(); renderVesting(); renderBuybacks(); renderInvestors(); renderValueStreams(); renderTimeline();
     renderGovernance(); renderZeroL1(); renderNetFlowTrend(); initNetFlowPills();
     stateSyncReady = true;
+    document.querySelectorAll('#jump-section option[value]:not([value=""])').forEach(option => {
+        const section = document.getElementById(option.value);
+        option.hidden = !section || section.style.display === 'none';
+    });
     updateUrlState();
     updateFreshness(); setInterval(updateFreshness, 30000);
     fetchPrice(); setInterval(fetchPrice,60000);
