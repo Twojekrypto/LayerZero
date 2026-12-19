@@ -34,6 +34,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - run: python scripts/check_public.py
       - run: npm test
       - name: Check Ethereum and Arbitrum providers
         env:
@@ -117,6 +118,9 @@ jobs:
       - name: Normalize dashboard snapshot
         run: python sanitize_zro_data.py --fail-on-anomaly
 
+      - name: Check files for private data
+        run: python scripts/check_public.py
+
       - name: Verify normalized snapshot
         run: python verify_palace_rules.py
 
@@ -132,7 +136,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          remote=$(git ls-remote --exit-code origin refs/heads/master | cut -f1)
+          remote=$(python scripts/check_writer.py)
           if [[ "$remote" != "$(git rev-parse HEAD)" ]]; then
             echo "::warning::Master advanced during the scan. Discarding outdated results; the next scan will use the new snapshot."
             echo "changed=false" >> "$GITHUB_OUTPUT"

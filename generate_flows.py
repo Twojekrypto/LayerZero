@@ -147,7 +147,7 @@ def get_current_block(chain_id):
             return int(data["result"], 16)
         except (ValueError, TypeError):
             # Free API may not support this chain
-            print(f"   ⚠️ Chain {chain_id}: {str(data['result'])[:80]}")
+            print(f"   ⚠️ Chain {chain_id}: invalid response")
             return 0
     return 0
 
@@ -515,7 +515,7 @@ def main():
             except RuntimeError as exc:
                 chain_failed += 1
                 failed_scans += 1
-                print(f"   Warning: {addr[:10]}: {exc}; cursor unchanged")
+                print(f"   Warning: {addr[:10]}: {type(exc).__name__}; cursor unchanged")
                 continue
             chain_cursors[addr] = current_block
             successful_scans += 1

@@ -97,6 +97,6 @@ def fetch_json(url, retries=3, delay=2):
                 return data
         except Exception as e:
             if attempt < retries - 1:
-                print(f"  ⚠️ Attempt {attempt+1} failed: {e}")
+                print(f"  ⚠️ Attempt {attempt+1} failed: {type(e).__name__}")
                 time.sleep(delay)
     return None

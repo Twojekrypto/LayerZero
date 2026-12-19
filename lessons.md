@@ -203,3 +203,11 @@
 - Diagnostyka Actions 50003045769: po odrzuceniu jednego klucza odczyty RPC i transferow przeszly dla ETH i ARB. Oba workflow preferuja teraz ETHERSCAN_API_KEY_2, z pierwszym kluczem jako rezerwowym. Odczyt jednego bloku sprawdza dostep, ale nie potwierdza uzupelnienia historii.
 - Cena, salda i Flows maja rozne daty i zakres. Zielony status ceny nie oznacza aktualnych danych on-chain. Pokazujemy czasy i pokrycie osobno, a trend CEX konczymy na ostatnim zaindeksowanym transferze zamiast dopisywac zera za kolejne dni. Zwykle przesuniecia nie sa dodatnim przeplywem.
 - Szerokosci kolumn Coinbase definiuje CSS, nie style inline. Kontrola Chrome: trzy zakladki na 11 szerokosciach 320-1366 px, filtry, sortowanie, odtwarzanie URL, szczegoly na telefonie i cena zapasowa przy HTTP 429. Ikony z obcych domen moga byc blokowane przez CSP, dlatego link DeBank dziala bez zewnetrznego obrazka.
+
+## Prywatnosc i publikacja 2026-12-19
+
+- Publiczny Git i GitHub Pages to osobne kanaly. Pages publikuje tylko szesc plikow dashboardu z czystego katalogu. Logika skanerow, notatki oraz pliki stanow pozostaja w repozytorium, ale nie sa potrzebne stronie.
+- Przed dodaniem zmian wybieramy konkretne pliki, nie caly katalog. Po git add uruchamiamy python3 scripts/check_public.py --staged (sprawdza indeks i adresy noreply). Dla nowego klonu lokalny hook jest w .githooks/pre-commit. W CI sprawdzamy takze pliki wygenerowane przed zapisem i budowa Pages. Kontrola wzorcow nie zastepuje rotacji ani recznego przegladu.
+- Do logow nie przekazujemy surowych wyjatkow z URL, tresci odpowiedzi dostawcow ani wykrytych wartosci. Stare commity moga zawierac dane usuniete z obecnych plikow; incydentow nie dokumentujemy wartosciami sekretow ani prywatnymi adresami.
+- Wyszukiwania portfeli zostaja w pamieci przegladarki. Filtry i sortowanie mozna udostepniac w linku. Filtr sieci wybiera aktywne adresy, lecz kwoty netto w rekordach Flows dotycza wszystkich sieci.
+- Przy niedostepnosci GitHuba krok sprawdzajacy master ponawia odczyt, ale nie publikuje bez potwierdzenia aktualnej wersji. Nie usuwamy tej kontroli po timeoutach.

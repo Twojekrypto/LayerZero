@@ -76,7 +76,7 @@ def send_discord(embed):
             else:
                 print(f"  ⚠️ Webhook returned {resp.status}")
     except Exception as e:
-        print(f"  ❌ Webhook error: {e}")
+        print(f"  ❌ Webhook error: {type(e).__name__}")
     time.sleep(1.5)  # Rate limit
 
 
@@ -138,7 +138,7 @@ def main():
             try:
                 latest = int(resp["result"], 16)
             except (ValueError, TypeError):
-                print(f"   ⚠️ Could not get block number: {str(resp['result'])[:60]}")
+                print("   ⚠️ Could not get block number: invalid response")
                 return
             start_block = latest - 7200  # ~24 hours back
             print(f"   First run — starting from block {start_block}")

@@ -776,7 +776,7 @@ def main():
                     cache[addr] = {"result": "SKIP", "checked": now_ts}
                     print(f"  ❓ SKIP:  {addr[:14]}... ({total:,.0f} ZRO, no TX found)")
         except Exception as e:
-            print(f"  ⚠️ ERROR: {addr[:14]}... — {e}")
+            print(f"  ⚠️ ERROR: {addr[:14]}... — {type(e).__name__}")
             time.sleep(2)  # Back off on errors
 
         # Progress
@@ -883,7 +883,7 @@ def send_discord_alerts(wallets):
                 else:
                     print(f"  ⚠️ Webhook returned {resp.status}")
         except Exception as e:
-            print(f"  ❌ Webhook error: {e}")
+            print(f"  ❌ Webhook error: {type(e).__name__}")
         time.sleep(1)  # Rate limit: 1 per second
 
     # Summary embed
@@ -914,7 +914,7 @@ def send_discord_alerts(wallets):
         with urlopen(req, timeout=10):
             print("  ✅ Summary alert sent")
     except Exception as e:
-        print(f"  ❌ Summary webhook error: {e}")
+        print(f"  ❌ Summary webhook error: {type(e).__name__}")
 
 
 if __name__ == "__main__":

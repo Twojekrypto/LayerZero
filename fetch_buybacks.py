@@ -89,7 +89,7 @@ def main():
         print(f"✅ fetch_buybacks: {len(stargate)} months, total {b['stargate_total_tokens']:,} ZRO / ${b['stargate_total_usd']:,}")
         return 0
     except Exception as exc:  # noqa: BLE001 — fail-safe by design
-        print(f"⚠️  fetch_buybacks failed (keeping existing data): {exc}")
+        print(f"⚠️  fetch_buybacks failed (keeping existing data): {type(exc).__name__}")
         return 0
 
 

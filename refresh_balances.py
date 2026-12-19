@@ -286,7 +286,7 @@ def main(*, allow_unavailable=False):
             h["balances"] = new_balances
         except Exception as e:
             errors += 1
-            print(f"   ❌ Error refreshing {addr[:14]}...: {e}")
+            print(f"   ❌ Error refreshing {addr[:14]}...: {type(e).__name__}")
 
         # Progress every 100
         if (i + 1) % 100 == 0:

@@ -91,7 +91,7 @@ def post_json(url, payload):
             with urlopen(req, timeout=30) as resp:
                 return json.loads(resp.read().decode())
         except Exception as e:
-            print(f"  ⚠️ POST attempt {attempt+1} failed: {e}")
+            print(f"  ⚠️ POST attempt {attempt+1} failed: {type(e).__name__}")
             time.sleep(2)
     return None
 
@@ -159,8 +159,7 @@ def fetch_transfers_etherscan(chainid, start_block=0):
             return all_txs + window, last_block
         if data.get("status") != "1" or not isinstance(results, list) or not results:
             if page == 1:
-                msg = data.get("result", data.get("message", "Unknown error"))
-                print(f"  ⚠️ Etherscan returned: {msg}")
+                print("  Etherscan transfer request failed; response details withheld.")
             raise RuntimeError("Etherscan transfer history incomplete")
         if results == previous_page:
             raise RuntimeError("Etherscan repeated a transfer page")
@@ -241,7 +240,7 @@ def fetch_transfers_alchemy(chain_key, from_block="0x0"):
         data = post_json(rpc_url, payload)
         if not data or "result" not in data:
             if data and "error" in data:
-                print(f"  ⚠️ Alchemy error: {data['error'].get('message', '')}")
+                print("  Alchemy request failed; response details withheld.")
             raise RuntimeError("Alchemy transfer history incomplete")
 
         result = data["result"]
@@ -366,7 +365,7 @@ def main():
             try:
                 transfers, max_block = fetch_transfers_etherscan(chainid, start_block)
             except RuntimeError as exc:
-                print(f"   {exc}; keeping previous snapshot when available")
+                print(f"   {type(exc).__name__}; keeping previous snapshot when available")
 
         print(f"   Transfers fetched: {len(transfers)}")
 

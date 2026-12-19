@@ -275,7 +275,7 @@ def send_discord_alert(discoveries):
         urlopen(req, timeout=10)
         print(f"📤 Discord alert sent ({len(discoveries)} labels)")
     except Exception as e:
-        print(f"⚠️ Discord alert failed: {e}")
+        print(f"⚠️ Discord alert failed: {type(e).__name__}")
 
 
 def main():

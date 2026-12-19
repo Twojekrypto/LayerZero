@@ -279,6 +279,26 @@ test('wallet links and charts do not depend on blocked assets or invalid SVG dim
   assert.doesNotMatch(appJs, /debank\.com\/favicon|<svg[^>]*height="auto"/);
 });
 
+test('typed wallet searches stay out of shared URLs while filters remain shareable', () => {
+  const context = {
+    URLSearchParams,
+    document: { addEventListener() {} },
+    window: { location: { pathname: '/', search: '?flowSearch=old', hash: '' } },
+    history: { replaceState(_state, _title, url) { context.url = url; } },
+  };
+  const vm = require('node:vm');
+  vm.runInNewContext(appJs, context);
+  vm.runInNewContext(`
+    stateSyncReady = true;
+    holdersSearchQuery = freshSearchQuery = cbSearchQuery = cbtSearchQuery = flowSearchQuery = 'local-only';
+    activeTab = 'flows';
+    flowChain = 'arbitrum';
+    updateUrlState('replace');
+  `, context);
+  assert.equal(context.url, '/?tab=flows&flowChain=arbitrum');
+  assert.match(indexHtml, /name="referrer" content="no-referrer"/);
+});
+
 test('page separates market, balance and flow timestamps without duplicate metrics', () => {
   for (const id of ['m-price', 'm-circ', 'balance-status', 'flow-status', 'm-price-src']) {
     assert.equal(extractIds(indexHtml).filter(value => value === id).length, 1, id);
@@ -443,7 +463,8 @@ test('queued writers start from the branch tip and never merge generated data', 
   for (const workflow of [hourlyWorkflow, fullWorkflow]) {
     assert.match(workflow, /group: layerzero-data-writer/);
     assert.match(workflow, /actions\/checkout@v\d+\s+with:\s+ref: master/);
-    assert.match(workflow, /git ls-remote --exit-code origin refs\/heads\/master/);
+    assert.match(workflow, /remote=\$\(python scripts\/check_writer\.py\)/);
+    assert.match(workflow, /Check files for private data\s+run: python scripts\/check_public\.py/);
     assert.match(workflow, /git rev-parse HEAD/);
     assert.match(workflow, /git push origin HEAD:master/);
     assert.doesNotMatch(workflow, /git (?:pull|rebase)|--force/);

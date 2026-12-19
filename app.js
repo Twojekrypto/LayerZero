@@ -955,26 +955,22 @@ function applyStateFromUrl() {
     activeTab = pickAllowedValue(params.get('tab'), ['overview', 'flows', 'tokenomics'], 'overview');
     currentPeriod = pickAllowedValue(params.get('flowPeriod'), ['1d', '7d', '30d', '90d', '180d', 'all'], '30d');
 
-    holdersSearchQuery = params.get('holdersSearch')?.trim() || '';
     holdersSortKey = pickAllowedValue(params.get('holdersSort'), ['address', 'total', ...CHAIN_KEYS], 'total');
     holdersSortDir = pickAllowedValue(params.get('holdersDir'), ['asc', 'desc'], holdersSortKey === 'address' ? 'asc' : 'desc');
     holdersHideEntities = parseBooleanParam(params.get('holdersHide'));
     holdersByChain = parseBooleanParam(params.get('byNetwork')) || CHAIN_KEYS.includes(holdersSortKey);
     holdersPage = parsePositiveInt(params.get('holdersPage'), 1);
 
-    freshSearchQuery = params.get('freshSearch')?.trim() || '';
     freshSortKey = pickAllowedValue(params.get('freshSort'), ['signal', 'date', 'flow', 'balance'], 'signal');
     freshSortDir = pickAllowedValue(params.get('freshDir'), ['asc', 'desc'], 'desc');
     freshFilterMode = pickAllowedValue(params.get('freshFilter'), ['all', 'accumulators', 'whales'], 'all');
     freshPage = parsePositiveInt(params.get('freshPage'), 1);
 
-    cbSearchQuery = params.get('cbSearch')?.trim() || '';
     cbPeriodDays = Number.parseInt(pickAllowedValue(params.get('cbPeriod'), ['0', '1', '7', '30', '90', '180'], '0'), 10);
     cbSortKey = pickAllowedValue(params.get('cbSort'), ['date', 'flow', 'balance'], 'balance');
     cbSortDir = pickAllowedValue(params.get('cbDir'), ['asc', 'desc'], 'desc');
     cbPage = parsePositiveInt(params.get('cbPage'), 1);
 
-    cbtSearchQuery = params.get('cbtSearch')?.trim() || '';
     cbtTypeFilter = pickAllowedValue(params.get('cbtType'), ['ALL', 'BUY', 'SELL', 'TRANSFER', 'OUTFLOW', 'INFLOW', 'DISTRIBUTION', 'INTERNAL'], 'ALL');
     cbtPeriodDays = Number.parseInt(pickAllowedValue(params.get('cbtPeriod'), ['0', '1', '7', '30', '90', '180'], '0'), 10);
     const rawCbtSort = params.get('cbtSort');
@@ -987,7 +983,6 @@ function applyStateFromUrl() {
     }
     cbtPage = parsePositiveInt(params.get('cbtPage'), 1);
 
-    flowSearchQuery = params.get('flowSearch')?.trim() || '';
     flowChain = pickAllowedValue(params.get('flowChain'), ['all', ...Object.keys(DATA.chains || {})], 'all');
     flowCohort = pickAllowedValue(params.get('flowCohort'), ['all', 'organic', 'strategic', 'coinbase'], 'all');
     hideCex = params.get('hideCex') == null ? true : parseBooleanParam(params.get('hideCex'));
@@ -999,38 +994,34 @@ function applyStateFromUrl() {
 }
 function updateUrlState(modeOverride) {
     if (!stateSyncReady) return;
+    // Keep typed wallet addresses and labels in memory only, even when sharing filters.
     const params = new URLSearchParams();
 
     if (activeTab !== 'overview') params.set('tab', activeTab);
     if (currentPeriod !== '30d') params.set('flowPeriod', currentPeriod);
 
-    if (holdersSearchQuery) params.set('holdersSearch', holdersSearchQuery);
     if (holdersSortKey !== 'total') params.set('holdersSort', holdersSortKey);
     if (holdersSortDir !== 'desc') params.set('holdersDir', holdersSortDir);
     if (holdersHideEntities) params.set('holdersHide', '1');
     if (holdersByChain) params.set('byNetwork', '1');
     if (holdersPage !== 1) params.set('holdersPage', String(holdersPage));
 
-    if (freshSearchQuery) params.set('freshSearch', freshSearchQuery);
     if (freshSortKey !== 'signal') params.set('freshSort', freshSortKey);
     if (freshSortDir !== 'desc') params.set('freshDir', freshSortDir);
     if (freshFilterMode !== 'all') params.set('freshFilter', freshFilterMode);
     if (freshPage !== 1) params.set('freshPage', String(freshPage));
 
-    if (cbSearchQuery) params.set('cbSearch', cbSearchQuery);
     if (cbPeriodDays !== 0) params.set('cbPeriod', String(cbPeriodDays));
     if (cbSortKey !== 'balance') params.set('cbSort', cbSortKey);
     if (cbSortDir !== 'desc') params.set('cbDir', cbSortDir);
     if (cbPage !== 1) params.set('cbPage', String(cbPage));
 
-    if (cbtSearchQuery) params.set('cbtSearch', cbtSearchQuery);
     if (cbtTypeFilter !== 'ALL') params.set('cbtType', cbtTypeFilter);
     if (cbtPeriodDays !== 0) params.set('cbtPeriod', String(cbtPeriodDays));
     if (cbtSortKey !== 'date') params.set('cbtSort', cbtSortKey);
     if (cbtSortDir !== 'desc') params.set('cbtDir', cbtSortDir);
     if (cbtPage !== 1) params.set('cbtPage', String(cbtPage));
 
-    if (flowSearchQuery) params.set('flowSearch', flowSearchQuery);
     if (flowChain !== 'all') params.set('flowChain', flowChain);
     if (flowCohort !== 'all') params.set('flowCohort', flowCohort);
     if (!hideCex) params.set('hideCex', '0');
@@ -1250,6 +1241,12 @@ function handleDelegatedKeydown(event) {
         closeDetailDrawer();
         return;
     }
+    if (event.key === 'Escape') {
+        const trigger = document.querySelector('#cbt-type-trigger[aria-expanded="true"], #chain-dd-trigger[aria-expanded="true"]');
+        closeFloatingMenus();
+        trigger?.focus();
+        return;
+    }
     const freshFilterTarget = event.target.closest('[data-fresh-filter-target]');
     if (freshFilterTarget && event.target === freshFilterTarget && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
@@ -1269,6 +1266,16 @@ function handleDelegatedKeydown(event) {
         event.preventDefault();
         navigateToExternal(row.dataset.navUrl);
     }
+}
+function positionFilterMenu(trigger, menu) {
+    const bounds = trigger.getBoundingClientRect();
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    const above = bounds.top - Math.max(header.bottom, 0) - 14;
+    const below = window.innerHeight - bounds.bottom - 14;
+    const opensUp = menu.scrollHeight > below && above > below;
+    menu.classList.toggle('opens-up', opensUp);
+    menu.style.maxHeight = Math.max(100, opensUp ? above : below) + 'px';
+    menu.classList.toggle('align-right', bounds.left + menu.offsetWidth > window.innerWidth - 8);
 }
 function closeCbtTypeDropdown() {
     const menu = document.getElementById('cbt-type-menu');
@@ -1307,6 +1314,7 @@ function initEventDelegation() {
         if (!DATA) return;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
+            closeFloatingMenus();
             const nextMode = isCompactTableMode();
             if (nextMode === compactTableMode) return;
             compactTableMode = nextMode;
@@ -2028,6 +2036,7 @@ function toggleCbtTypeDropdown() {
     const isOpen = !menu.classList.contains('open');
     closeFloatingMenus(isOpen ? 'cbt' : null);
     menu.classList.toggle('open', isOpen);
+    if (isOpen) positionFilterMenu(trigger, menu);
     trigger.classList.toggle('active', isOpen);
     trigger.setAttribute('aria-expanded', String(isOpen));
 }
@@ -2220,7 +2229,6 @@ function renderNewInstitutional() {
 }
 
 let flowPageAcc=1, flowPageSell=1, flowChain='all', flowCohort='all', hideCex=true, flowSearchQuery='';
-const CHAIN_ICONS_MAP={ethereum:'https://icons.llamao.fi/icons/chains/rsz_ethereum.jpg',arbitrum:'https://icons.llamao.fi/icons/chains/rsz_arbitrum.jpg',base:'https://icons.llamao.fi/icons/chains/rsz_base.jpg',bsc:'https://icons.llamao.fi/icons/chains/rsz_binance.jpg',optimism:'https://icons.llamao.fi/icons/chains/rsz_optimism.jpg',polygon:'https://icons.llamao.fi/icons/chains/rsz_polygon.jpg',avalanche:'https://icons.llamao.fi/icons/chains/rsz_avalanche.jpg'};
 
 function getFlowItems(type){
     const flows=DATA.flows[currentPeriod]; if(!flows) return [];
@@ -2267,12 +2275,12 @@ function renderFlows() {
             <div class="flow-signal-stat flow-signal-stat-compact">
                 <div class="flow-signal-label">Accumulated</div>
                 <div class="flow-signal-value accent-green">${fmt(accVolume)} ZRO</div>
-                <div class="flow-signal-sub">${allAccItems.length} wallets</div>
+                <div class="flow-signal-sub">${allAccItems.length} wallet${allAccItems.length === 1 ? '' : 's'}</div>
             </div>
             <div class="flow-signal-stat flow-signal-stat-compact">
                 <div class="flow-signal-label">Distributed</div>
                 <div class="flow-signal-value accent-rose">${fmt(sellVolume)} ZRO</div>
-                <div class="flow-signal-sub">${allSellItems.length} wallets</div>
+                <div class="flow-signal-sub">${allSellItems.length} wallet${allSellItems.length === 1 ? '' : 's'}</div>
             </div>
             <div class="flow-signal-stat flow-signal-stat-compact">
                 <div class="flow-signal-label">Net flow</div>
@@ -2292,8 +2300,10 @@ function renderFlows() {
         const total=items.length;
         document.getElementById(isAcc?'acc-count':'sell-count').textContent=total.toLocaleString();
         setText(isAcc ? 'acc-meta' : 'sell-meta', `${freshCounts[type]} fresh · ${fmt(items.reduce((sum, item) => sum + Math.abs(Number(item.net_flow || 0)), 0))} ZRO`);
-        const page=isAcc?flowPageAcc:flowPageSell;
         const totalPages=Math.max(1,Math.ceil(total/FLOW_PER_PAGE));
+        const page = Math.min(isAcc ? flowPageAcc : flowPageSell, totalPages);
+        if (isAcc) flowPageAcc = page;
+        else flowPageSell = page;
         const start=(page-1)*FLOW_PER_PAGE;
         const pageItems=items.slice(start,start+FLOW_PER_PAGE);
         let html='';
@@ -2326,7 +2336,7 @@ function renderFlows() {
     const contextParts = [flowDate ? `Period ending ${flowDate.absoluteLabel}` : 'Flow refresh time unavailable'];
     if (DATA.meta.flow_coverage?.partial) contextParts.push('Partial coverage');
     if (currentPeriod === 'all') contextParts.push('Up to 365 days');
-    if (flowChain !== 'all') contextParts.push(`${DATA.chains?.[flowChain]?.short || flowChain.toUpperCase()} only`);
+    if (flowChain !== 'all') contextParts.push(`Wallets active on ${DATA.chains[flowChain].name} · Amounts across all networks`);
     if (diagnostics?.chain_unresolved_rows) {
         contextParts.push(flowChain !== 'all'
             ? `${diagnostics.chain_unresolved_rows} unresolved rows hidden from chain filter`
@@ -2367,6 +2377,7 @@ function toggleChainDropdown() {
     const isOpen = !menu.classList.contains('open');
     closeFloatingMenus(isOpen ? 'flow-chain' : null);
     menu.classList.toggle('open', isOpen);
+    if (isOpen) positionFilterMenu(trigger, menu);
     trigger.classList.toggle('active', isOpen || flowChain !== 'all');
     trigger.setAttribute('aria-expanded', String(isOpen));
 }
@@ -2374,8 +2385,7 @@ function initChainFilter() {
     const menu=document.getElementById('chain-dd-menu');
     let html=`<button type="button" class="chain-dd-item" data-flow-chain="all" data-flow-label="All Chains"><span class="chain-dd-dot" style="background:#a855f7"></span>All Chains</button>`;
     Object.entries(DATA.chains).forEach(([k,c])=>{
-        const icon=CHAIN_ICONS_MAP[k]||'';
-        html+=`<button type="button" class="chain-dd-item" data-flow-chain="${k}" data-flow-label="${c.short}">${icon?`<img src="${icon}" width="16" height="16" alt="" aria-hidden="true" style="border-radius:50%">`:`<span class="chain-dd-dot" style="background:${c.color}"></span>`}${c.short}</button>`;
+        html+=`<button type="button" class="chain-dd-item" data-flow-chain="${escapeAttr(k)}" data-flow-label="${escapeAttr(c.short)}"><span class="chain-dd-dot" style="background:${escapeAttr(c.color)}"></span>${escapeHtml(c.name)}</button>`;
     });
     menu.innerHTML=html;
 }
