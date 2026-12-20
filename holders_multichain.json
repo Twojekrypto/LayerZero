@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-19T23:15:30Z",
+  "generated": "2026-12-20T01:50:19Z",
   "min_balance": 10,
   "total_holders": 766,
   "chain_stats": {
     "ethereum": {
-      "source": "transfer_scan",
-      "transfers": 114,
-      "holders_gt10": 563,
-      "tracked_balance_gt10": 708472989.09
+      "source": "preserved_snapshot",
+      "transfers": 0,
+      "holders_gt10": 547,
+      "tracked_balance_gt10": 708789285.76
     },
     "arbitrum": {
       "source": "preserved_snapshot",
@@ -35,9 +35,9 @@
     },
     "polygon": {
       "source": "transfer_scan",
-      "transfers": 18,
-      "holders_gt10": 50,
-      "tracked_balance_gt10": 2372701.68
+      "transfers": 402463,
+      "holders_gt10": 1579,
+      "tracked_balance_gt10": 2474065.59
     },
     "avalanche": {
       "source": "preserved_snapshot",
@@ -46,7 +46,7 @@
       "tracked_balance_gt10": 886613.28
     }
   },
-  "scan_mode": "INCREMENTAL",
+  "scan_mode": "FULL",
   "holders": [
     {
       "address": "0x744dbc48d11415ec5cb2f78609dea5e1e738da24",
@@ -457,9 +457,9 @@
         "ethereum": 3659255.0,
         "base": 32125.0,
         "bsc": 7213.98,
-        "polygon": 1405.0
+        "polygon": 1404.84
       },
-      "total": 3699998.98
+      "total": 3699998.82
     },
     {
       "address": "0xe95fcb7c269b58e1326d06750099e7839b0a3bcc",
@@ -1229,10 +1229,10 @@
       "balances": {
         "ethereum": 170710.0,
         "optimism": 51785.49,
-        "polygon": 994323.0,
+        "polygon": 994323.48,
         "avalanche": 60282.87
       },
-      "total": 1277101.36,
+      "total": 1277101.84,
       "last_flow": 1797602783,
       "last_flow_amount": 350000.0
     },
@@ -1841,9 +1841,7 @@
       "balances": {
         "ethereum": 589060.0
       },
-      "total": 589060.0,
-      "last_flow": 1797715391,
-      "last_flow_amount": -102390.0
+      "total": 589060.0
     },
     {
       "address": "0x10086107a18f58ebd6d86cdf869a5c8b6a446944",
@@ -3619,9 +3617,9 @@
         "ethereum": 31490.0,
         "bsc": 55423.9,
         "optimism": 18702.49,
-        "polygon": 13154.0
+        "polygon": 13153.92
       },
-      "total": 118770.39
+      "total": 118770.31
     },
     {
       "address": "0x6d97a85661051061b0bbd79f6b1c8d8007c79e9e",
@@ -3801,9 +3799,7 @@
       "balances": {
         "ethereum": 102390.0
       },
-      "total": 102390.0,
-      "last_flow": 1797715559,
-      "last_flow_amount": -102390.0
+      "total": 102390.0
     },
     {
       "address": "0x9da0700d33e5ee315f0d568bd79f205296e80fd6",
@@ -4095,9 +4091,9 @@
       "label": "Fresh Wallet",
       "type": "FRESH",
       "balances": {
-        "polygon": 89071.0
+        "polygon": 89070.61
       },
-      "total": 89071.0,
+      "total": 89070.61,
       "fresh": true,
       "label_manual": true,
       "label_source": "auto_fresh",
@@ -4474,9 +4470,9 @@
       "type": "CEX",
       "balances": {
         "ethereum": 65973.0,
-        "polygon": 2013.0
+        "polygon": 2013.04
       },
-      "total": 67986.0
+      "total": 67986.04
     },
     {
       "address": "0x71e78c4f39ed573babc6098aec504846deef5077",
@@ -4582,9 +4578,9 @@
       "label": "",
       "type": "",
       "balances": {
-        "polygon": 62874.0
+        "polygon": 62873.93
       },
-      "total": 62874.0
+      "total": 62873.93
     },
     {
       "address": "0xb57d6e248f0cc14b90659efea2931497df3eae89",
@@ -4808,9 +4804,9 @@
       "label": "",
       "type": "",
       "balances": {
-        "polygon": 55266.0
+        "polygon": 55265.6
       },
-      "total": 55266.0
+      "total": 55265.6
     },
     {
       "address": "0xbe7019f8333b0b3cfc707ac353ebc2123140134c",
@@ -7000,9 +6996,9 @@
       "label": "",
       "type": "",
       "balances": {
-        "polygon": 3725.41
+        "polygon": 3707.8
       },
-      "total": 3725.41
+      "total": 3707.8
     },
     {
       "address": "0xafc978e74d4b00a96a3e734b83becacde078b8e6",
@@ -7477,9 +7473,9 @@
       "label": "",
       "type": "",
       "balances": {
-        "polygon": 760.8
+        "polygon": 760.81
       },
-      "total": 760.8
+      "total": 760.81
     },
     {
       "address": "0xfbe549cc80bbf8cbfaa8e8945d7cdf24ebae9bf2",
@@ -7545,6 +7541,16 @@
       "total": 670.17
     },
     {
+      "address": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+      "label": "MultiSig/Contract",
+      "type": "MULTISIG",
+      "balances": {
+        "ethereum": 49.03,
+        "polygon": 594.2
+      },
+      "total": 643.23
+    },
+    {
       "address": "0x166ea2d92a7ca8b15761afb885ea7482ad5168b3",
       "label": "",
       "type": "",
@@ -7579,6 +7585,15 @@
         "polygon": 559.2
       },
       "total": 559.2
+    },
+    {
+      "address": "0x7ec2d75ac38b21a4f28457e1ea456be48d6a048b",
+      "label": "",
+      "type": "",
+      "balances": {
+        "polygon": 551.02
+      },
+      "total": 551.02
     },
     {
       "address": "0xa42005a605d973ecaa45dd5dbd9421c7975c29ca",
@@ -7644,15 +7659,6 @@
       "total": 499.59
     },
     {
-      "address": "0xd31b51326f6d6ac1f8a78fe1a90a0a477cfc1c1d",
-      "label": "",
-      "type": "",
-      "balances": {
-        "polygon": 489.93
-      },
-      "total": 489.93
-    },
-    {
       "address": "0x3219ee41d225b55ae08b2d8031e211835f2d518c",
       "label": "MultiSig/Contract",
       "type": "MULTISIG",
@@ -7662,22 +7668,12 @@
       "total": 331.0
     },
     {
-      "address": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
-      "label": "",
-      "type": "",
-      "balances": {
-        "ethereum": 49.03,
-        "polygon": 189.05
-      },
-      "total": 238.08
-    },
-    {
       "address": "0x57f257e58b1831e4e57815026e889203c4338c22",
       "label": "",
       "type": "",
       "balances": {
-        "arbitrum": 114.0,
-        "ethereum": 2.0
+        "ethereum": 2.0,
+        "arbitrum": 114.0
       },
       "total": 116.0
     },
